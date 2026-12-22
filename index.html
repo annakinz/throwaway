@@ -1,946 +1,588 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-page="1">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#CFE4DC" />
   <title>Внутренние семейные системы (IFS)</title>
 
-  <!-- Google Fonts: Cormorant Garamond (serif headings) & Manrope (clean body) -->
+  <!-- Picture and title shown when the link is sent in a message -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:url" content="https://annakinz.github.io/throwaway/" />
+  <meta property="og:title" content="Внутренние семейные системы (IFS)" />
+  <meta property="og:description" content="Бережный и современный взгляд на внутренний мир человека" />
+  <meta property="og:image" content="https://annakinz.github.io/throwaway/cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Literata: made for reading books on a screen. Golos Text: made for Russian public service sites. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ink: '#1F2B26',
-            inkMuted: '#4C5C55',
-            sage: '#4B6B5A',
-            sageDark: '#3A5547',
-            sageSoft: '#F2F6F3',
-            sageBorder: '#D5E2DA',
-            backdrop: '#F7F9F7'
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Manrope"', 'system-ui', '-apple-system', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Literata:opsz,wght@7..72,400..700&display=swap" rel="stylesheet" />
 
   <style>
-    /* Natural vertical scrolling — never lock to 100vh or overflow: hidden */
-    html {
-      min-height: 100%;
-      height: auto;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background-color: #F7F9F7;
+    /* ---------- Colors ---------- */
+    :root {
+      --ink: #14302A;        /* text */
+      --soft: #2F4840;       /* smaller text */
+      --green: #184C3B;      /* buttons and links */
+      --green-press: #0F3428;
+      --april: #CFE4DC;      /* cover, highlighted therapist */
+      --blossom: #F9DADB;    /* page 4 */
+      --pollen: #FCEBC4;     /* page 7 */
+      --paper: #FFFFFF;
+      --line: rgba(20, 48, 42, .22);
+
+      --serif: "Literata", Georgia, "Times New Roman", serif;
+      --sans: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* ---------- Sizes ----------
+         --u is the reading size. Everything else is a multiple of it.
+         It never goes below 20px and grows with the text size set on the phone,
+         up to the point where the longest Russian word still fits on one line. */
+      --u: clamp(20px, 1.2rem, max(20px, min(8.4vw, 34px)));
+      --h1: clamp(20px, calc(var(--u) * 2.1), min(11.4vw, 60px));
+      --h2: clamp(20px, calc(var(--u) * 1.62), min(9.8vw, 46px));
+      --h3: clamp(20px, calc(var(--u) * 1.26), min(8.6vw, 38px));
+      --quote: clamp(20px, calc(var(--u) * 1.6), min(9.2vw, 44px));
+      --pad: clamp(16px, 6vw, 32px);
+      --bg: var(--paper);
+    }
+    html[data-page="1"] { --bg: var(--april); }
+    html[data-page="4"] { --bg: var(--blossom); }
+    html[data-page="7"] { --bg: var(--pollen); }
+
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+
+    /* On an iPhone, take the text size from Settings > Display & Brightness > Text Size */
+    @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+      html { font: -apple-system-body; }
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0 0 84px 0;
-      min-height: 100%;
-      height: auto;
-      overflow-x: hidden;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background-color: #F7F9F7;
-      color: #1F2B26;
-      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: var(--u);
+      font-weight: 400;
+      line-height: calc(1.3em + 4px);
+      text-align: left;
+      overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, p, ul, blockquote { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    h1, h2, h3, .quote { font-family: var(--serif); font-weight: 600; font-optical-sizing: auto; text-wrap: balance; }
+    h1 { font-size: var(--h1); line-height: 1.1; letter-spacing: -.012em; }
+    h2 { font-size: var(--h2); line-height: 1.16; letter-spacing: -.008em; }
+    h3 { font-size: var(--h3); line-height: 1.22; }
+    h1:focus, h2:focus { outline: none; }
+    p { text-wrap: pretty; }
+    a { color: var(--green); }
+    svg { display: block; }
+    .nw { white-space: nowrap; }
+    /* If the browser enlarges the text even further, split only very long words */
+    @container (max-width: 11.5em) {
+      p, .facts li {
+        -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 14 6 6;
+        -webkit-hyphenate-limit-before: 6; -webkit-hyphenate-limit-after: 6; -webkit-hyphenate-limit-lines: 1;
+      }
     }
 
-    /* Slide visibility and gentle transition */
-    .slide-panel {
-      display: none;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .slide-panel.active {
-      display: block;
-      opacity: 1;
-      transform: translateY(0);
-    }
+    /* ---------- One column, one left edge ---------- */
+    .in { max-width: calc(34em + var(--pad) * 2); margin: 0 auto; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
+    .page { container-type: inline-size; }
+    .js .page { display: none; }
+    .js .page.on { display: block; animation: show .22s ease-out; }
+    @keyframes show { from { opacity: 0; } }
+    .page > .in > * + * { margin-top: .85em; }
 
-    /* Responsive 16:9 YouTube wrapper */
-    .video-shell {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 16px;
-      overflow: hidden;
-      background-color: #EEF3F0;
-      border: 1px solid #D5E2DA;
-      box-shadow: 0 10px 28px -12px rgba(31, 43, 38, 0.12);
-    }
-    .video-shell iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    /* ---------- Where you are: "2 из 9" ---------- */
+    .where { padding-top: calc(env(safe-area-inset-top) + 18px); padding-bottom: 1.5em; }
+    .where p { font-weight: 600; line-height: 1.3; }
+    .where ol { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; list-style: none; margin: .5em 0 0; padding: 0; }
+    .where li { height: 8px; border-radius: 4px; background: rgba(24, 76, 59, .2); }
+    .where li.done { background: var(--green); }
+    html[data-page="1"] .where { display: none; }
 
-    /* End-of-fragment calm overlay */
-    .clip-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-      z-index: 15;
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: flex; align-items: center; justify-content: space-between; gap: .7em;
+      width: 100%; min-height: max(64px, 3.1em); padding: .7em 1.1em;
+      border: 2px solid var(--green); border-radius: 18px;
+      background: var(--green); color: #fff;
+      font: 600 1.06em/1.25 var(--sans); text-align: left; text-decoration: none;
+      cursor: pointer; touch-action: manipulation; -webkit-appearance: none; appearance: none;
     }
-    .clip-overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .btn svg { flex: none; width: 1.3em; height: 1.3em; }
+    .btn.plain { background: transparent; color: var(--green); }
+    .btn:active { background: var(--green-press); border-color: var(--green-press); color: #fff; }
+    @media (hover: hover) { .btn:hover { background: var(--green-press); border-color: var(--green-press); color: #fff; } }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+    .btn:focus-visible { border-radius: 18px; }
 
-    /* Fallback thumbnail card if host sandbox triggers YouTube Error 153 / 150 / 101 */
-    .fallback-overlay {
-      position: absolute;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      background-color: #1F2B26;
-      z-index: 20;
+    .steps { display: flex; flex-wrap: wrap-reverse; gap: 12px; padding-top: 2.2em; padding-bottom: calc(env(safe-area-inset-bottom) + 2.4em); }
+    .steps .btn { flex: 1 1 auto; width: auto; white-space: nowrap; }
+    .steps .btn.plain { justify-content: flex-start; flex-grow: .001; }
+    html[data-page="1"] .steps, html[data-page="9"] #nextBtn svg { display: none; }
+
+    .link { display: inline-block; max-width: 100%; padding: .55em 0; font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+
+    /* ---------- 1. Cover ---------- */
+    .cover .art { width: 100%; max-width: 620px; margin-left: auto; overflow: hidden; }
+    .cover .art svg { width: 100%; height: auto; overflow: visible; }
+    .cover .in { padding-top: .4em; padding-bottom: calc(env(safe-area-inset-bottom) + 2em); }
+    .cover .sub { font-family: var(--serif); font-weight: 500; font-size: max(var(--u), min(calc(var(--u) * 1.24), 7.6vw)); line-height: 1.3; color: var(--green); margin-top: .55em; }
+    .cover .btn { margin-top: 1.3em; }
+
+    /* ---------- 2. Three ideas ---------- */
+    .ideas { margin-top: 1.6em !important; }
+    .ideas li { display: grid; grid-template-columns: 3em 1fr; gap: .95em; align-items: start; padding: 1.15em 0; border-top: 2px solid var(--line); }
+    .ideas li:last-child { padding-bottom: 0; }
+    .ideas svg { width: 3em; height: 3em; overflow: visible; }
+    @container (max-width: 17em) { .ideas li { grid-template-columns: 1fr; gap: .5em; } }
+
+    /* ---------- 3, 6, 8. Video ---------- */
+    .label { font-family: var(--sans); font-size: 1em; line-height: inherit; letter-spacing: 0; font-weight: 600; color: var(--green); }
+    .label + h2 { margin-top: .3em !important; }
+    .video { position: relative; aspect-ratio: 16 / 9; margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); margin-top: 1.1em !important; background: #10231D; overflow: hidden; }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    @media (min-width: 760px) { .video { margin-left: 0; margin-right: 0; border-radius: 18px; } }
+    .clip { color: var(--soft); }
+    .over {
+      position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; justify-content: center; gap: 14px;
+      padding: 16px var(--pad); background: var(--april); overflow: auto; font-size: clamp(16px, 5cqw, 22px);
     }
-    .fallback-overlay.visible {
-      display: flex;
-    }
-    .fallback-overlay img.fallback-thumb {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.4;
-      filter: blur(1px);
-    }
+    .over.on { display: flex; }
+    .over p { font-family: var(--serif); font-weight: 600; font-size: 1.35em; line-height: 1.2; }
+    .over .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .over .btn { width: auto; min-height: 56px; padding: .55em .9em; font-size: 1em; }
+    .over.fail { background: var(--april); }
+
+    /* ---------- 4 and 7. A flower hanging from the progress bar ---------- */
+    .lead { display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; margin-top: -1.5em; }
+    .lead .label { padding-top: .7em; }
+    .lead svg { flex: none; align-self: flex-start; width: clamp(84px, 27vw, 140px); height: auto; overflow: visible; }
+    .lead + * { margin-top: .5em !important; }
+    .quote { font-size: var(--quote); line-height: 1.24; letter-spacing: -.008em; text-wrap: pretty; text-indent: max(-.54em, calc(var(--pad) * -.75)); }
+    .by { font-weight: 600; }
+    .rest { border-top: 2px solid rgba(20, 48, 42, .25); padding-top: 1.1em; margin-top: 1.3em !important; }
+
+    /* ---------- 5. Three supports ---------- */
+    .part { display: grid; grid-template-columns: auto 1fr; column-gap: 1em; row-gap: .7em; align-items: center; padding: 1.3em 0; border-top: 2px solid var(--line); }
+    .part:last-child { padding-bottom: 0; }
+    .part svg { width: clamp(84px, 28vw, 140px); height: auto; }
+    @container (max-width: 15em) { .part { grid-template-columns: 1fr; } }
+    .part p { grid-column: 1 / -1; }
+    .part circle.disc { fill: #DCEBE5; }
+    .part { --s1: #B7D1C6; --s2: #C5DBD1; --p1: #F1F8F5; --p0: #14302A; --p0o: .07; --p2o: 0; --p3: #B4CDC2; --c1: #C9DDD4; --c2: #E3EFE9; --c3: #C9DDD4; }
+    .part.guard { --s1: #14573F; --s2: #2F8461; }
+    .part.tender { --p1: url(#petal-deep); --p0: #A8384F; --p0o: .28; --p2o: .5; --p3: #C75E75; }
+    .part.self { --c1: #EFA31C; --c2: #FFD45E; --c3: #C98512; }
+    h2 + .part { margin-top: 1.4em !important; }
+    .part + .part { margin-top: 0 !important; }
+
+    /* ---------- 7. Three short points ---------- */
+    .point { padding: 1.15em 0; border-top: 2px solid var(--line); }
+    .point:last-child { padding-bottom: 0; }
+    .point p { margin-top: .4em; }
+    .page > .in > .point { margin-top: 0; }
+    .page > .in > h2 + .point { margin-top: 1.4em; }
+
+    /* ---------- 9. Therapists ---------- */
+    .who { padding: 1.7em 0; border-top: 2px solid var(--line); }
+    .page > .in > .who { margin-top: 0; }
+    .page > .in > p + .who { margin-top: 1.5em; }
+    .who > * + * { margin-top: .8em; }
+    .who .latin { color: var(--soft); margin-top: .15em; }
+    .who.first { background: var(--april); border-top: 0; margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); }
+    .who.first + .who { border-top: 0; }
+    @media (min-width: 760px) { .who.first { border-radius: 24px; } }
+    .tags { display: flex; flex-wrap: wrap; gap: .4em .5em; }
+    .tags li { padding: .22em .75em; border: 2px solid var(--green); border-radius: 12px; color: var(--green); font-size: .88em; font-weight: 600; line-height: 1.35; }
+    .tags .emdr { background: var(--green); color: #fff; }
+    .facts li { padding-left: 0; }
+    .facts li + li { margin-top: .5em; }
+    .facts b { font-weight: 600; }
+    .call { display: block; padding: .75em 1em; }
+    .call span { display: flex; align-items: center; gap: .45em; }
+    .call svg { width: 1.2em; height: 1.2em; }
+    .call b { display: block; margin-top: .1em; font-size: min(1.32em, 8.4vw); line-height: 1.2; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .who .link { margin-top: .35em; }
+    .note { border-top: 2px solid var(--line); padding-top: 1.3em; }
+    .page > .in > .note { margin-top: 0; }
+
+    /* ---------- Flower drawing ---------- */
+    .p0 { fill: var(--p0, #A8384F); opacity: var(--p0o, .2); }
+    .p1 { fill: var(--p1, url(#petal)); }
+    .p2 { fill: #fff; opacity: var(--p2o, .55); }
+    .p3 { fill: none; stroke: var(--p3, #D9788B); stroke-width: 1.1; stroke-linecap: round; opacity: .42; }
+    .s1 { fill: var(--s1, #2F7557); }
+    .s2 { fill: var(--s2, #4C9272); }
+    .s3 { fill: var(--s3, #5DA383); }
+    .c1 { fill: var(--c1, #F0AB2B); }
+    .c2 { fill: var(--c2, #FFD668); }
+    .c3 { fill: none; stroke: var(--c3, #CF9022); stroke-width: 1.5; stroke-linecap: round; }
+    .b1 { fill: #E27B8D; } .b2 { fill: #CF5A70; } .b3 { fill: #F0A2AF; }
+    .l1 { fill: #3B8262; } .l2 { fill: #2A6A4E; }
+    .l3 { fill: none; stroke: #B4D8C6; stroke-width: 1.3; stroke-linecap: round; opacity: .5; }
+    .t1 { fill: #6E4E42; } .t2 { fill: none; stroke: #9A7665; stroke-width: 1.6; stroke-linecap: round; }
+    .t3 { fill: none; stroke: #5E8A58; stroke-width: 3.2; stroke-linecap: round; }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
 </head>
 <body>
+  <script>document.documentElement.classList.add('js');</script>
 
-  <!-- Slim Sticky Top Navigation Bar -->
-  <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-sageBorder/70">
-    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-      <button id="topPrevBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium transition">
-        <span aria-hidden="true">←</span>
-        <span>Назад</span>
-      </button>
+  <!-- Drawings used on several pages -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="petal" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="97">
+        <stop offset=".12" stop-color="#fff" /><stop offset=".5" stop-color="#FFF3F2" /><stop offset=".8" stop-color="#FBD5DA" /><stop offset="1" stop-color="#F3A9B5" />
+      </radialGradient>
+      <radialGradient id="petal-deep" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="97">
+        <stop offset=".1" stop-color="#FFE9EA" /><stop offset=".55" stop-color="#F9BFC8" /><stop offset="1" stop-color="#E77D90" />
+      </radialGradient>
+      <g id="blossom"><g class="sep"><g transform="rotate(32)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(105)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(177)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(248)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(320)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g></g><g class="pet"><path class="p0" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z" transform="translate(1 3) rotate(-4)"/><g transform="rotate(-4)"><path class="p1" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z"/><path class="p2" d="M-37-68C-37-80-27-90-13-89C-20-84-28-76-30-62C-31-52-27-41-20-31C-30-40-37-54-37-68Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z" transform="translate(1 3) rotate(69)"/><g transform="rotate(69)"><path class="p1" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z"/><path class="p2" d="M-36-66C-37-79-28-89-15-90C-22-84-28-74-29-61C-30-50-26-40-19-30C-29-38-36-52-36-66Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-11-15-37-36-38-63C-39-82-24-95-9-92C-3-91 0-86 6-88C15-92 29-91 36-77C43-61 34-33 9-13C4-9 2-7 0-5Z" transform="translate(1 3) rotate(141)"/><g transform="rotate(141)"><path class="p1" d="M0-5C-11-15-37-36-38-63C-39-82-24-95-9-92C-3-91 0-86 6-88C15-92 29-91 36-77C43-61 34-33 9-13C4-9 2-7 0-5Z"/><path class="p2" d="M-35-70C-35-82-24-91-11-89C-18-84-26-76-28-63C-29-53-26-42-19-32C-28-41-35-56-35-70Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z" transform="translate(1 3) rotate(212)"/><g transform="rotate(212)"><path class="p1" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z"/><path class="p2" d="M-37-68C-37-80-27-90-13-89C-20-84-28-76-30-62C-31-52-27-41-20-31C-30-40-37-54-37-68Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z" transform="translate(1 3) rotate(284)"/><g transform="rotate(284)"><path class="p1" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z"/><path class="p2" d="M-36-66C-37-79-28-89-15-90C-22-84-28-74-29-61C-30-50-26-40-19-30C-29-38-36-52-36-66Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g></g><g class="core"><path class="c3" d="M9 -0.3L24.7 -0.9M8.7 2.4L30.6 8.6M6.5 6.2L23.4 22.1M4.7 7.7L14.5 23.6M1.6 8.9L4.9 27.2M-2.6 8.6L-7.3 24.3M-5.5 7.1L-15.6 19.9M-7.5 4.9L-19.8 12.9M-8.9 1L-28.6 3.1M-8.8 -1.7L-31.8 -6.2M-7.3 -5.2L-19.4 -13.8M-5.3 -7.3L-14.5 -19.9M-2.4 -8.7L-6.7 -24.3M1.1 -8.9L3.5 -29.3M3.9 -8.1L12.5 -26.1M7.2 -5.5L22.6 -17.2M8.6 -2.7L32.2 -10.3"/><ellipse class="c1" cx="24.7" cy="-0.9" rx="2.7" ry="3.7" transform="rotate(-2.1 24.7 -0.9)"/><ellipse class="c1" cx="30.6" cy="8.6" rx="2.7" ry="3.7" transform="rotate(15.8 30.6 8.6)"/><ellipse class="c1" cx="23.4" cy="22.1" rx="2.7" ry="3.7" transform="rotate(43.3 23.4 22.1)"/><ellipse class="c1" cx="14.5" cy="23.6" rx="2.7" ry="3.7" transform="rotate(58.6 14.5 23.6)"/><ellipse class="c1" cx="4.9" cy="27.2" rx="2.7" ry="3.7" transform="rotate(79.8 4.9 27.2)"/><ellipse class="c1" cx="-7.3" cy="24.3" rx="2.7" ry="3.7" transform="rotate(106.7 -7.3 24.3)"/><ellipse class="c1" cx="-15.6" cy="19.9" rx="2.7" ry="3.7" transform="rotate(128.1 -15.6 19.9)"/><ellipse class="c1" cx="-19.8" cy="12.9" rx="2.7" ry="3.7" transform="rotate(147 -19.8 12.9)"/><ellipse class="c1" cx="-28.6" cy="3.1" rx="2.7" ry="3.7" transform="rotate(173.7 -28.6 3.1)"/><ellipse class="c1" cx="-31.8" cy="-6.2" rx="2.7" ry="3.7" transform="rotate(191.1 -31.8 -6.2)"/><ellipse class="c1" cx="-19.4" cy="-13.8" rx="2.7" ry="3.7" transform="rotate(215.6 -19.4 -13.8)"/><ellipse class="c1" cx="-14.5" cy="-19.9" rx="2.7" ry="3.7" transform="rotate(233.8 -14.5 -19.9)"/><ellipse class="c1" cx="-6.7" cy="-24.3" rx="2.7" ry="3.7" transform="rotate(254.7 -6.7 -24.3)"/><ellipse class="c1" cx="3.5" cy="-29.3" rx="2.7" ry="3.7" transform="rotate(276.7 3.5 -29.3)"/><ellipse class="c1" cx="12.5" cy="-26.1" rx="2.7" ry="3.7" transform="rotate(295.6 12.5 -26.1)"/><ellipse class="c1" cx="22.6" cy="-17.2" rx="2.7" ry="3.7" transform="rotate(322.7 22.6 -17.2)"/><ellipse class="c1" cx="32.2" cy="-10.3" rx="2.7" ry="3.7" transform="rotate(342.4 32.2 -10.3)"/><circle class="c1" r="12.5"/><circle class="c2" cx="-2" cy="-2.4" r="7"/></g></g>
+      <g id="model"><g transform="rotate(32) scale(1.75 1.03)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(105) scale(1.75 1.03)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(177) scale(1.75 1.03)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(248) scale(1.75 1.03)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="rotate(320) scale(1.75 1.03)"><path class="s1" d="M0-30C-14-46-15-72 1-111C15-74 13-46 0-30Z"/><path class="s2" d="M0-30C-14-46-15-72 1-111C-1-82 0-56 0-30Z"/></g><g transform="scale(.86)"><path class="p0" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z" transform="translate(1 3) rotate(-4)"/><g transform="rotate(-4)"><path class="p1" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z"/><path class="p2" d="M-37-68C-37-80-27-90-13-89C-20-84-28-76-30-62C-31-52-27-41-20-31C-30-40-37-54-37-68Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z" transform="translate(1 3) rotate(69)"/><g transform="rotate(69)"><path class="p1" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z"/><path class="p2" d="M-36-66C-37-79-28-89-15-90C-22-84-28-74-29-61C-30-50-26-40-19-30C-29-38-36-52-36-66Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-11-15-37-36-38-63C-39-82-24-95-9-92C-3-91 0-86 6-88C15-92 29-91 36-77C43-61 34-33 9-13C4-9 2-7 0-5Z" transform="translate(1 3) rotate(141)"/><g transform="rotate(141)"><path class="p1" d="M0-5C-11-15-37-36-38-63C-39-82-24-95-9-92C-3-91 0-86 6-88C15-92 29-91 36-77C43-61 34-33 9-13C4-9 2-7 0-5Z"/><path class="p2" d="M-35-70C-35-82-24-91-11-89C-18-84-26-76-28-63C-29-53-26-42-19-32C-28-41-35-56-35-70Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z" transform="translate(1 3) rotate(212)"/><g transform="rotate(212)"><path class="p1" d="M0-5C-10-15-38-34-40-61C-41-80-28-94-12-92C-6-91-3-87 2-88C9-94 25-95 34-82C45-65 36-35 10-14C5-10 2-7 0-5Z"/><path class="p2" d="M-37-68C-37-80-27-90-13-89C-20-84-28-76-30-62C-31-52-27-41-20-31C-30-40-37-54-37-68Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g><path class="p0" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z" transform="translate(1 3) rotate(284)"/><g transform="rotate(284)"><path class="p1" d="M0-5C-9-14-35-31-39-57C-42-77-30-92-14-93C-7-93-1-90 5-91C17-93 31-91 37-77C44-60 35-33 9-13C5-9 2-7 0-5Z"/><path class="p2" d="M-36-66C-37-79-28-89-15-90C-22-84-28-74-29-61C-30-50-26-40-19-30C-29-38-36-52-36-66Z"/><path class="p3" d="M-3-20C-9-34-16-48-19-66M1-20C1-38 1-52 0-72M5-20C11-33 18-46 21-63"/></g></g><g transform="scale(1.32)"><path class="c3" d="M9 -0.3L24.7 -0.9M8.7 2.4L30.6 8.6M6.5 6.2L23.4 22.1M4.7 7.7L14.5 23.6M1.6 8.9L4.9 27.2M-2.6 8.6L-7.3 24.3M-5.5 7.1L-15.6 19.9M-7.5 4.9L-19.8 12.9M-8.9 1L-28.6 3.1M-8.8 -1.7L-31.8 -6.2M-7.3 -5.2L-19.4 -13.8M-5.3 -7.3L-14.5 -19.9M-2.4 -8.7L-6.7 -24.3M1.1 -8.9L3.5 -29.3M3.9 -8.1L12.5 -26.1M7.2 -5.5L22.6 -17.2M8.6 -2.7L32.2 -10.3"/><ellipse class="c1" cx="24.7" cy="-0.9" rx="2.7" ry="3.7" transform="rotate(-2.1 24.7 -0.9)"/><ellipse class="c1" cx="30.6" cy="8.6" rx="2.7" ry="3.7" transform="rotate(15.8 30.6 8.6)"/><ellipse class="c1" cx="23.4" cy="22.1" rx="2.7" ry="3.7" transform="rotate(43.3 23.4 22.1)"/><ellipse class="c1" cx="14.5" cy="23.6" rx="2.7" ry="3.7" transform="rotate(58.6 14.5 23.6)"/><ellipse class="c1" cx="4.9" cy="27.2" rx="2.7" ry="3.7" transform="rotate(79.8 4.9 27.2)"/><ellipse class="c1" cx="-7.3" cy="24.3" rx="2.7" ry="3.7" transform="rotate(106.7 -7.3 24.3)"/><ellipse class="c1" cx="-15.6" cy="19.9" rx="2.7" ry="3.7" transform="rotate(128.1 -15.6 19.9)"/><ellipse class="c1" cx="-19.8" cy="12.9" rx="2.7" ry="3.7" transform="rotate(147 -19.8 12.9)"/><ellipse class="c1" cx="-28.6" cy="3.1" rx="2.7" ry="3.7" transform="rotate(173.7 -28.6 3.1)"/><ellipse class="c1" cx="-31.8" cy="-6.2" rx="2.7" ry="3.7" transform="rotate(191.1 -31.8 -6.2)"/><ellipse class="c1" cx="-19.4" cy="-13.8" rx="2.7" ry="3.7" transform="rotate(215.6 -19.4 -13.8)"/><ellipse class="c1" cx="-14.5" cy="-19.9" rx="2.7" ry="3.7" transform="rotate(233.8 -14.5 -19.9)"/><ellipse class="c1" cx="-6.7" cy="-24.3" rx="2.7" ry="3.7" transform="rotate(254.7 -6.7 -24.3)"/><ellipse class="c1" cx="3.5" cy="-29.3" rx="2.7" ry="3.7" transform="rotate(276.7 3.5 -29.3)"/><ellipse class="c1" cx="12.5" cy="-26.1" rx="2.7" ry="3.7" transform="rotate(295.6 12.5 -26.1)"/><ellipse class="c1" cx="22.6" cy="-17.2" rx="2.7" ry="3.7" transform="rotate(322.7 22.6 -17.2)"/><ellipse class="c1" cx="32.2" cy="-10.3" rx="2.7" ry="3.7" transform="rotate(342.4 32.2 -10.3)"/><circle class="c1" r="12.5"/><circle class="c2" cx="-2" cy="-2.4" r="7"/></g></g>
+      <g id="bud"><path class="b1" d="M0 34C-30 32-42 6-36-22C-31-45-15-60 1-66C17-58 33-43 37-20C42 8 29 33 0 34Z"/><path class="b2" d="M1-66C17-58 33-43 37-20C42 8 29 33 0 34C16 14 20-14 12-38C9-49 5-58 1-66Z"/><path class="b3" d="M1-66C-15-60-31-45-36-22C-39-8-38 5-33 15C-30-10-20-34 1-66Z"/><path class="s1" d="M0 40C-24 40-39 24-41 2C-42-8-40-17-36-27C-31-10-20 8 0 18C20 8 31-10 37-27C41-17 42-8 41 2C39 24 24 40 0 40Z"/><path class="s2" d="M0 40C-24 40-39 24-41 2C-42-8-40-17-36-27C-31-10-20 8 0 18Z"/><path class="s3" d="M0 40C-14 30-16 6-3-22C-1-25 2-25 3-22C15 6 14 30 0 40Z"/><path class="s1" d="M-8 38C-5 45 5 45 8 38C6 34-6 34-8 38Z"/></g>
+      <g id="leaf"><path class="l1" d="M0 0C-22-14-34-44-24-76C-19-92-9-104 2-112C14-101 25-87 28-70C34-40 21-13 0 0Z"/><path class="l2" d="M0 0C-22-14-34-44-24-76C-19-92-9-104 2-112C-3-74-3-36 0 0Z"/><path class="l3" d="M0 0C-3-36-3-74 2-112M0-22C-10-29-18-38-24-50M-2-44C-10-52-18-62-22-74M-2-67C-8-75-13-84-15-93M0-22C10-28 20-37 26-49M-2-44C8-51 19-61 25-73M-2-67C6-74 14-82 19-92"/></g>
+      <g id="heart"><circle r="44" fill="#FFF3D6"/><path class="c3" d="M9 -0.3L24.7 -0.9M8.7 2.4L30.6 8.6M6.5 6.2L23.4 22.1M4.7 7.7L14.5 23.6M1.6 8.9L4.9 27.2M-2.6 8.6L-7.3 24.3M-5.5 7.1L-15.6 19.9M-7.5 4.9L-19.8 12.9M-8.9 1L-28.6 3.1M-8.8 -1.7L-31.8 -6.2M-7.3 -5.2L-19.4 -13.8M-5.3 -7.3L-14.5 -19.9M-2.4 -8.7L-6.7 -24.3M1.1 -8.9L3.5 -29.3M3.9 -8.1L12.5 -26.1M7.2 -5.5L22.6 -17.2M8.6 -2.7L32.2 -10.3"/><ellipse class="c1" cx="24.7" cy="-0.9" rx="2.7" ry="3.7" transform="rotate(-2.1 24.7 -0.9)"/><ellipse class="c1" cx="30.6" cy="8.6" rx="2.7" ry="3.7" transform="rotate(15.8 30.6 8.6)"/><ellipse class="c1" cx="23.4" cy="22.1" rx="2.7" ry="3.7" transform="rotate(43.3 23.4 22.1)"/><ellipse class="c1" cx="14.5" cy="23.6" rx="2.7" ry="3.7" transform="rotate(58.6 14.5 23.6)"/><ellipse class="c1" cx="4.9" cy="27.2" rx="2.7" ry="3.7" transform="rotate(79.8 4.9 27.2)"/><ellipse class="c1" cx="-7.3" cy="24.3" rx="2.7" ry="3.7" transform="rotate(106.7 -7.3 24.3)"/><ellipse class="c1" cx="-15.6" cy="19.9" rx="2.7" ry="3.7" transform="rotate(128.1 -15.6 19.9)"/><ellipse class="c1" cx="-19.8" cy="12.9" rx="2.7" ry="3.7" transform="rotate(147 -19.8 12.9)"/><ellipse class="c1" cx="-28.6" cy="3.1" rx="2.7" ry="3.7" transform="rotate(173.7 -28.6 3.1)"/><ellipse class="c1" cx="-31.8" cy="-6.2" rx="2.7" ry="3.7" transform="rotate(191.1 -31.8 -6.2)"/><ellipse class="c1" cx="-19.4" cy="-13.8" rx="2.7" ry="3.7" transform="rotate(215.6 -19.4 -13.8)"/><ellipse class="c1" cx="-14.5" cy="-19.9" rx="2.7" ry="3.7" transform="rotate(233.8 -14.5 -19.9)"/><ellipse class="c1" cx="-6.7" cy="-24.3" rx="2.7" ry="3.7" transform="rotate(254.7 -6.7 -24.3)"/><ellipse class="c1" cx="3.5" cy="-29.3" rx="2.7" ry="3.7" transform="rotate(276.7 3.5 -29.3)"/><ellipse class="c1" cx="12.5" cy="-26.1" rx="2.7" ry="3.7" transform="rotate(295.6 12.5 -26.1)"/><ellipse class="c1" cx="22.6" cy="-17.2" rx="2.7" ry="3.7" transform="rotate(322.7 22.6 -17.2)"/><ellipse class="c1" cx="32.2" cy="-10.3" rx="2.7" ry="3.7" transform="rotate(342.4 32.2 -10.3)"/><circle class="c1" r="12.5"/><circle class="c2" cx="-2" cy="-2.4" r="7"/></g>
+      <g id="next"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g>
+      <g id="back"><path d="M20 12H5M11 5.5 4.5 12 11 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g>
+      <g id="phone"><path d="M6.6 3.2 9 3c.6 0 1.1.4 1.3 1l1 3c.2.6 0 1.200-.4 1.600L9.300 10.100a12.500 12.500 0 0 0 4.700 4.700l1.500-1.600c.4-.4 1-.6 1.600-.4l3 1c.6.2 1 .7 1 1.300l-.2 2.400c-.1 1.700-1.500 3-3.200 2.900C10.200 20 4 13.800 3.600 6.400 3.500 4.700 4.900 3.300 6.600 3.200Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" /></g>
+    </defs>
+  </svg>
 
-      <div class="flex-1 max-w-xs flex flex-col items-center gap-1.5 px-1">
-        <span id="topCounter" class="text-xs font-semibold text-inkMuted tabular-nums tracking-wide">1 / 9</span>
-        <div class="w-full h-1.5 rounded-full bg-sageSoft overflow-hidden">
-          <div id="topProgressBar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 11.11%;"></div>
-        </div>
-      </div>
-
-      <button id="topNextBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-sage hover:bg-sageDark disabled:opacity-35 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition">
-        <span>Далее</span>
-        <span aria-hidden="true">→</span>
-      </button>
-    </div>
+  <header class="where in" id="where" aria-label="Где вы сейчас">
+    <p id="count">1 из 9</p>
+    <ol aria-hidden="true" id="bars"></ol>
   </header>
 
-  <!-- Main Content Container -->
-  <main id="deckContainer" class="max-w-4xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7">
-    <!-- Crisp White Minimalist Slide Card -->
-    <div id="slideCard" class="relative bg-white rounded-3xl border border-sageBorder/70 shadow-[0_14px_40px_-18px_rgba(31,43,38,0.08)] overflow-hidden">
+  <main id="deck">
 
-      <!-- Sparse Inline SVG Watercolor Corner Washes (leaves >85% crisp white) -->
-      <svg class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="none" viewBox="0 0 1200 800" aria-hidden="true">
-        <defs>
-          <filter id="softBlur" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="38" />
-          </filter>
-          <radialGradient id="sageCorner" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#DCE9E1" stop-opacity="0.58" />
-            <stop offset="65%" stop-color="#DCE9E1" stop-opacity="0.2" />
-            <stop offset="100%" stop-color="#DCE9E1" stop-opacity="0" />
-          </radialGradient>
-          <radialGradient id="blueCorner" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#DDEAF2" stop-opacity="0.52" />
-            <stop offset="65%" stop-color="#DDEAF2" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#DDEAF2" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <!-- Top-right pale sage wash -->
-        <ellipse cx="1150" cy="45" rx="210" ry="135" fill="url(#sageCorner)" filter="url(#softBlur)" />
-        <!-- Bottom-left pale blue wash -->
-        <ellipse cx="45" cy="760" rx="200" ry="130" fill="url(#blueCorner)" filter="url(#softBlur)" />
-      </svg>
+    <!-- 1. Cover -->
+    <section class="page cover on">
+      <div class="art"><svg viewBox="0 0 402 268" aria-hidden="true"><use href="#leaf" transform="translate(352 40) rotate(-38) scale(0.72)"/><use href="#leaf" transform="translate(240 62) rotate(24) scale(0.62)"/><use href="#leaf" transform="translate(126 62) rotate(-24) scale(0.5)"/><use href="#leaf" transform="translate(330 176) rotate(152) scale(0.86)"/><use href="#leaf" transform="translate(214 160) rotate(-128) scale(0.8)"/><use href="#leaf" transform="translate(84 84) rotate(-96) scale(0.56)"/><path class="t1" d="M430.6 -29.7L427.6 -25.6L424.9 -21.3L421.7 -17.5L418.7 -13.7L415.7 -9.9L412.4 -6.5L409.3 -3L406 0.4L402.5 3.4L399.3 6.7L395.8 9.5L392.3 12.4L388.9 15.3L385.1 17.7L381.5 20.3L377.8 22.9L373.9 25L370.2 27.4L366.3 29.5L362.2 31.4L358.3 33.6L354.1 35.3L350 37L345.8 38.8L341.5 40.2L337.2 41.8L332.8 43.3L328.2 44.4L323.8 45.9L319.1 47L314.5 47.9L309.8 49.2L304.9 49.9L300.1 50.8L295.2 51.7L290.2 52.2L285.1 53L280 53.6L274.8 54L269.6 54.6L264.2 54.9L258.9 55.2L253.4 55.6L247.9 55.7L248.1 64.3L253.7 64L259.3 64L264.7 63.7L270.2 63.3L275.6 63.2L280.9 62.6L286.1 62.1L291.4 61.7L296.5 60.8L301.6 60.3L306.6 59.5L311.6 58.5L316.5 57.7L321.4 56.6L326.2 55.4L331 54.4L335.6 52.9L340.3 51.6L344.9 50.3L349.4 48.5L353.9 47L358.4 45.2L362.7 43.2L367.1 41.5L371.3 39.3L375.5 37.1L379.7 35L383.7 32.4L387.8 29.9L391.8 27.4L395.6 24.5L399.6 21.8L403.4 18.8L407 15.6L410.9 12.5L414.4 9L418 5.6L421.6 2.1L424.9 -1.8L428.4 -5.5L431.8 -9.5L434.9 -13.8L438.3 -17.9L441.4 -22.3ZM247.9 55.8L243.9 55.8L239.8 56.1L235.7 56L231.7 56.2L227.7 56.4L223.6 56.3L219.6 56.5L215.6 56.6L211.5 56.6L207.5 56.9L203.5 56.9L199.5 57L195.5 57.3L191.5 57.4L187.5 57.6L183.5 57.9L179.5 58L175.5 58.5L171.5 58.8L167.5 59L163.5 59.6L159.5 59.9L155.4 60.4L151.4 61L147.4 61.4L143.4 62.1L139.3 62.8L135.3 63.4L131.3 64.3L127.2 65.1L123.1 65.9L119.1 67L115 68L110.9 69.1L106.8 70.3L102.7 71.5L98.5 72.9L94.4 74.3L90.2 75.7L86.1 77.3L81.9 78.9L77.7 80.7L73.5 82.6L69.3 84.4L70.7 87.6L74.9 85.7L79.1 84.1L83.3 82.4L87.4 80.9L91.6 79.5L95.7 78.1L99.8 76.8L103.9 75.7L108 74.5L112 73.5L116.1 72.6L120.1 71.6L124.2 70.8L128.2 70L132.2 69.3L136.2 68.7L140.2 68L144.2 67.5L148.1 67.1L152.1 66.5L156.1 66.2L160 65.9L164 65.5L168 65.3L171.9 65L175.9 64.8L179.8 64.7L183.8 64.4L187.8 64.4L191.7 64.4L195.7 64.1L199.7 64.2L203.7 64.2L207.7 64.1L211.7 64.2L215.7 64.1L219.7 64.1L223.7 64.3L227.7 64.1L231.8 64.2L235.8 64.3L239.9 64.1L244 64.3L248.1 64.2ZM318.8 49.5L317.9 55.3L316.8 60.7L315.5 66L314 71L312.3 76L310.4 80.8L308.4 85.6L306.2 90.4L303.8 95.3L301.3 100.1L298.7 105.1L296 110.2L293.1 115.5L290.2 121.1L293.8 122.9L296.8 117.5L299.8 112.3L302.7 107.3L305.4 102.4L308.1 97.5L310.7 92.7L313.1 87.9L315.4 83L317.5 78L319.5 72.9L321.2 67.6L322.8 62.2L324.1 56.4L325.2 50.5ZM177.6 59.2L176.8 61.7L176 64L175 66.3L174.1 68.5L173 70.7L171.9 72.8L170.8 75L169.6 77.1L168.4 79.3L167.1 81.5L165.8 83.8L164.4 86.1L163 88.6L161.5 91.1L164.5 92.9L166 90.4L167.5 88L168.9 85.7L170.4 83.5L171.8 81.3L173.1 79.2L174.4 77L175.7 74.9L177 72.7L178.1 70.5L179.3 68.2L180.4 65.8L181.4 63.4L182.4 60.8ZM385 27.4L385.6 32.2L386.1 36.9L386.3 41.6L386.3 46.3L386.1 51L385.7 55.7L385.2 60.3L384.4 64.8L383.5 69.3L382.5 73.8L381.2 78.3L379.8 82.7L378.2 87L376.4 91.3L379.6 92.7L381.5 88.4L383.3 84L385 79.5L386.4 75L387.7 70.4L388.9 65.7L389.8 61L390.6 56.2L391.2 51.4L391.5 46.5L391.7 41.6L391.7 36.7L391.4 31.7L391 26.6Z"/><path class="t2" d="M437.9 -24.7L434.8 -20.4L431.6 -16.2L428.5 -12.1L425.2 -8.2L421.9 -4.4L418.6 -0.7L415.1 2.8L411.7 6.2L408.2 9.6L404.5 12.7L400.9 15.8L397.2 18.7L393.4 21.5L389.6 24.3L385.7 26.8L381.8 29.3L377.8 31.7L373.8 33.9L369.6 36.1L365.5 38.2L361.2 40.1L357 42L352.7 43.8L348.2 45.4L343.8 47L339.3 48.4L334.7 49.8L330.1 51.2L325.4 52.3L320.7 53.5L315.9 54.6L311 55.5L306.1 56.4L301.1 57.2L296.1 57.9L291 58.6L285.8 59.2L280.6 59.7L275.3 60.2L270 60.5L264.6 60.9L259.1 61.2L253.6 61.3L248 61.5M248 61.5L243.9 61.6L239.9 61.5L235.8 61.6L231.7 61.6L227.7 61.6L223.7 61.7L219.6 61.6L215.6 61.7L211.6 61.7L207.6 61.7L203.6 61.8L199.6 61.9L195.6 61.9L191.7 62.1L187.7 62.2L183.7 62.3L179.7 62.6L175.8 62.7L171.8 63L167.8 63.3L163.8 63.5L159.9 63.9L155.9 64.3L151.9 64.7L147.9 65.2L143.9 65.8L139.9 66.3L135.9 67L131.9 67.7L127.9 68.4L123.8 69.3L119.8 70.1L115.7 71.1L111.7 72.1L107.6 73.1L103.5 74.3L99.4 75.5L95.3 76.9L91.2 78.3L87 79.7L82.8 81.3L78.7 83L74.5 84.7L70.2 86.6"/><path class="t3" d="M286 120C262 160 244 182 236.700 206M150 92C128 108 115 120 107 138.500M72 86C58 92 49 99 41.900 112"/><use href="#bud" transform="translate(232 222) rotate(196) scale(0.42)"/><use href="#bud" transform="translate(102 152) rotate(200) scale(0.36)"/><use href="#bud" transform="translate(35 122) rotate(214) scale(0.3)"/><use href="#leaf" transform="translate(384 96) rotate(118) scale(0.7)"/><use href="#leaf" transform="translate(196 104) rotate(84) scale(0.56)"/><use href="#blossom" transform="translate(384 92) rotate(24) scale(0.5 0.45)"/><use href="#blossom" transform="translate(160 96) rotate(-12) scale(0.56 0.521)"/><use href="#blossom" transform="translate(296 140) rotate(8) scale(0.82)"/></svg></div>
+      <div class="in">
+        <h1 tabindex="-1">Внутренние семейные системы (IFS)</h1>
+        <p class="sub">Бережный и современный взгляд на внутренний мир человека</p>
+        <p>Короткий обзор на русском языке: несколько простых идей, три небольших видеофрагмента и контакты русскоязычных специалистов <span class="nw">в Нью-Джерси</span>. Можно смотреть в своём темпе и остановиться в любой момент.</p>
+        <button class="btn" type="button" data-go="next">Начать просмотр <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#next" /></svg></button>
+      </div>
+    </section>
 
-      <!-- =========================================================
-           SLIDE 1: TITLE
-           ========================================================= -->
-      <section class="slide-panel active relative z-10 px-6 py-10 sm:px-12 sm:py-14" data-slide="0">
-        <!-- Subtle botanical accent -->
-        <svg class="pointer-events-none select-none hidden sm:block absolute right-8 bottom-8 w-40 h-40 text-sage opacity-[0.16]" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M35 178 C68 140, 112 92, 165 34" />
-          <path d="M80 128 C66 112, 62 96, 72 82 C84 90, 90 108, 80 128 Z" fill="#DCE9E1" fill-opacity="0.5" />
-          <path d="M105 100 C123 96, 139 104, 147 116 C131 122, 115 114, 105 100 Z" fill="#DCE9E1" fill-opacity="0.5" />
-          <path d="M124 78 C112 62, 112 46, 122 36 C134 46, 136 64, 124 78 Z" fill="#DDEAF2" fill-opacity="0.5" />
-        </svg>
+    <!-- 2. What is IFS -->
+    <section class="page">
+      <div class="in">
+        <h2 tabindex="-1">Что такое IFS?</h2>
+        <p>Терапия внутренних семейных систем (Internal Family Systems) — это современный метод психотерапии, разработанный в США доктором Ричардом Шварцем. Первые исследования обнадёживают, но их пока немного.</p>
+        <ul class="ideas">
+          <li><svg viewBox="-112 -112 224 224" aria-hidden="true"><use href="#blossom" /></svg><p>Наша психика не однородна — в ней живут разные внутренние части, у каждой из которых есть своя роль и история.</p></li>
+          <li><svg viewBox="-66 -86 132 132" aria-hidden="true"><use href="#bud" /></svg><p>Даже самые напряжённые или защитные реакции <span class="nw">когда-то</span> появились не случайно: они помогали выживать и справляться с трудностями.</p></li>
+          <li><svg viewBox="-46 -46 92 92" aria-hidden="true"><use href="#heart" /></svg><p>В центре личности каждого человека есть спокойная, ясная и доброжелательная опора — состояние Self.</p></li>
+        </ul>
+      </div>
+    </section>
 
-        <div class="max-w-2xl">
-          <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-4">
-            СПОКОЙНОЕ ЗНАКОМСТВО С МЕТОДОМ
-          </p>
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[56px] font-semibold text-ink leading-[1.1] mb-4">
-            Внутренние семейные системы (IFS)
-          </h1>
-          <p class="font-serif text-2xl sm:text-[26px] text-sage font-medium leading-snug mb-6">
-            Бережный и современный взгляд на внутренний мир человека
-          </p>
-          <p class="text-base sm:text-[17px] text-inkMuted leading-relaxed mb-8">
-            Короткий обзор на русском языке: несколько простых идей, три небольших видеофрагмента и контакты русскоязычных специалистов в Нью-Джерси. Можно смотреть в своём темпе и остановиться в любой момент.
-          </p>
-          <button id="startBtn" type="button" class="inline-flex items-center gap-2 bg-sage hover:bg-sageDark text-white font-medium text-sm sm:text-base px-7 py-3.5 rounded-full shadow-sm transition">
-            <span>Начать просмотр →</span>
-          </button>
+    <!-- 3. Video 1 -->
+    <section class="page">
+      <div class="in">
+        <p class="label">Видео 1 (8 минут)</p>
+        <h2 tabindex="-1">Знакомство с IFS от русскоязычных специалистов</h2>
+        <div class="video" data-video="lbdrqi0ULmU" data-start="7" data-end="505"></div>
+        <p>Психологи из США и России спокойно объясняют суть подхода. Видео начнётся с 0:07 и остановится на 8:25 — до технических объявлений канала.</p>
+        <p><a class="link" href="https://www.youtube.com/watch?v=lbdrqi0ULmU&t=7s" target="_blank" rel="noopener">Открыть на YouTube (с 0:07)</a></p>
+      </div>
+    </section>
+
+    <!-- 4. The main idea -->
+    <section class="page">
+      <div class="in">
+        <div class="lead">
+          <h2 class="label" tabindex="-1">Главный принцип</h2>
+          <svg viewBox="-52 -92 104 160" aria-hidden="true"><path class="t3" style="stroke-width:6" d="M9-92C14-74 6-56 1-36" /><use href="#bud" transform="rotate(180)" /></svg>
         </div>
-      </section>
+        <blockquote class="quote">«Плохих частей не бывает — есть лишь те, которым слишком долго приходилось защищать нас в одиночку.»</blockquote>
+        <p class="by">Доктор <span class="nw">Ричард Шварц,</span> создатель IFS</p>
+        <p class="rest">В IFS не пытаются «исправить» человека, сломать его защиты или найти виноватых. Когда внутреннее напряжение наконец встречают с уважением и пониманием, ему больше не нужно держать оборону изо всех сил.</p>
+      </div>
+    </section>
 
-      <!-- =========================================================
-           SLIDE 2: WHAT IS IFS
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-9 sm:px-12 sm:py-12" data-slide="1">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          О МЕТОДЕ
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink leading-tight mb-4">
-          Что такое IFS?
-        </h2>
-        <p class="text-base sm:text-[17px] text-inkMuted leading-relaxed mb-7 max-w-3xl">
-          Терапия внутренних семейных систем (Internal Family Systems) — это современный метод психотерапии, разработанный в США доктором Ричардом Шварцем. Первые исследования обнадёживают, но их пока немного.
-        </p>
+    <!-- 5. Three supports -->
+    <section class="page">
+      <div class="in">
+        <h2 tabindex="-1">Три опоры внутренней системы</h2>
+        <article class="part guard">
+          <svg viewBox="-124 -124 248 248" aria-hidden="true"><circle class="disc" r="124" /><use href="#model" /></svg>
+          <h3>Защитные части</h3>
+          <p>Помогают держаться, контролировать ситуацию, не показывать слабость или дистанцироваться, чтобы не столкнуться со старой болью.</p>
+        </article>
+        <article class="part tender">
+          <svg viewBox="-124 -124 248 248" aria-hidden="true"><circle class="disc" r="124" /><use href="#model" /></svg>
+          <h3>Уязвимые части</h3>
+          <p>Хранят давние переживания, усталость, одиночество или обиды, которым <span class="nw">когда-то</span> не хватило тепла и поддержки.</p>
+        </article>
+        <article class="part self">
+          <svg viewBox="-124 -124 248 248" aria-hidden="true"><circle class="disc" r="124" /><use href="#model" /></svg>
+          <h3>Центр личности (Self)</h3>
+          <p>Внутренняя устойчивость, ясность и сочувствие. Из этого состояния можно бережно услышать все свои части и вернуть себе опору.</p>
+        </article>
+      </div>
+    </section>
 
-        <div class="space-y-4">
-          <div class="rounded-2xl border border-sageBorder/80 bg-white/90 p-5 flex items-start gap-4">
-            <span class="shrink-0 w-8 h-8 rounded-full bg-sageSoft text-sage font-serif text-lg font-semibold flex items-center justify-center">1</span>
-            <p class="text-sm sm:text-base text-ink leading-relaxed">
-              Наша психика не однородна — в ней живут разные внутренние части, у каждой из которых есть своя роль и история.
-            </p>
-          </div>
-          <div class="rounded-2xl border border-sageBorder/80 bg-white/90 p-5 flex items-start gap-4">
-            <span class="shrink-0 w-8 h-8 rounded-full bg-sageSoft text-sage font-serif text-lg font-semibold flex items-center justify-center">2</span>
-            <p class="text-sm sm:text-base text-ink leading-relaxed">
-              Даже самые напряжённые или защитные реакции когда-то появились не случайно: они помогали выживать и справляться с трудностями.
-            </p>
-          </div>
-          <div class="rounded-2xl border border-sageBorder/80 bg-white/90 p-5 flex items-start gap-4">
-            <span class="shrink-0 w-8 h-8 rounded-full bg-sageSoft text-sage font-serif text-lg font-semibold flex items-center justify-center">3</span>
-            <p class="text-sm sm:text-base text-ink leading-relaxed">
-              В центре личности каждого человека есть спокойная, ясная и доброжелательная опора — состояние Self.
-            </p>
-          </div>
+    <!-- 6. Video 2 -->
+    <section class="page">
+      <div class="in">
+        <p class="label">Видео 2 (6 минут)</p>
+        <h2 tabindex="-1">Метафора дирижёра и оркестра</h2>
+        <div class="video" data-video="PqrkEn-nMn0" data-start="17" data-end="380"></div>
+        <p>Семейный психолог Юлия Варлакова на простом и ясном примере объясняет, как взаимодействуют наши внутренние части и центр личности.</p>
+        <p class="clip">Фрагмент с 0:17 до 6:20.</p>
+        <p><a class="link" href="https://www.youtube.com/watch?v=PqrkEn-nMn0&t=17s" target="_blank" rel="noopener">Открыть на YouTube (с 0:17)</a></p>
+      </div>
+    </section>
+
+    <!-- 7. Why this approach is gentler -->
+    <section class="page">
+      <div class="in">
+        <div class="lead">
+          <p class="label">Почему этот подход бережнее</p>
+          <svg viewBox="-112 -196 224 306" aria-hidden="true"><path class="t3" style="stroke-width:11" d="M26-196C34-150 16-90 0-30" /><use href="#leaf" transform="translate(24 -132) rotate(-62) scale(.72)" /><use href="#blossom" /></svg>
         </div>
-      </section>
+        <h2 tabindex="-1">Без давления и поиска виноватых</h2>
+        <div class="point"><h3>В своём темпе</h3><p>Терапевт идёт рядом, а не читает лекции и не навязывает готовые решения.</p></div>
+        <div class="point"><h3>С уважением к опыту</h3><p>Подход признаёт силу, выдержку и жизненный путь человека.</p></div>
+        <div class="point"><h3>IFS и EMDR (ДПДГ)</h3><p>Многие специалисты сочетают IFS с методом EMDR — структурированной и мягкой техникой переработки застрявшего стресса и травматического опыта.</p></div>
+      </div>
+    </section>
 
-      <!-- =========================================================
-           SLIDE 3: VIDEO 1 (lbdrqi0ULmU, 0:07 – 8:25)
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-8 sm:px-12 sm:py-11" data-slide="2">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          ВИДЕО 1 · 8 МИНУТ
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-3">
-          Знакомство с IFS от русскоязычных специалистов
-        </h2>
-        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6 max-w-3xl">
-          Психологи из США и России спокойно объясняют суть подхода. Видео начнётся с 0:07 и остановится на 8:25 — до технических объявлений канала.
-        </p>
+    <!-- 8. Video 3 -->
+    <section class="page">
+      <div class="in">
+        <p class="label">Видео 3 (7,5 минут)</p>
+        <h2 tabindex="-1">О пути в метод: Ирина Диянкова</h2>
+        <div class="video" data-video="jN_A3nIM66k" data-start="2" data-end="465"></div>
+        <p>Выпускница психфака МГУ и лицензированный клинический психолог в США рассказывает о своём опыте эмиграции и о том, почему IFS стал главным методом в её жизни и практике.</p>
+        <p class="clip">Фрагмент с 0:02 до 7:45.</p>
+        <p><a class="link" href="https://www.youtube.com/watch?v=jN_A3nIM66k&t=2s" target="_blank" rel="noopener">Открыть на YouTube (с 0:02)</a></p>
+      </div>
+    </section>
 
-        <div class="video-shell" id="video-shell-2">
-          <div id="video-slot-2" class="w-full h-full"></div>
-          <div id="overlay-2" class="clip-overlay">
-            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-4">Фрагмент завершён</p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <button type="button" onclick="replayVideoSlide(2)" class="px-5 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft text-sm font-medium transition">
-                Посмотреть снова
-              </button>
-              <button type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium transition">
-                Следующий слайд →
-              </button>
-            </div>
-          </div>
-          <div id="fallback-2" class="fallback-overlay">
-            <img class="fallback-thumb" src="https://i.ytimg.com/vi/lbdrqi0ULmU/hqdefault.jpg" alt="Превью видео 1" />
-            <div class="relative z-10 flex flex-col items-center gap-3 max-w-sm">
-              <p class="text-sm sm:text-base text-white font-medium leading-snug">
-                Встроенный плеер ограничен этим окном — видео удобно открыть напрямую на YouTube:
-              </p>
-              <a href="https://www.youtube.com/watch?v=lbdrqi0ULmU&t=7s" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium shadow-md transition">
-                Смотреть фрагмент на YouTube
-              </a>
-            </div>
-          </div>
-        </div>
+    <!-- 9. Therapists -->
+    <section class="page">
+      <div class="in">
+        <h2 tabindex="-1">Русскоязычные специалисты (IFS и EMDR)</h2>
+        <p>Все перечисленные специалисты говорят <span class="nw">по-русски</span> и имеют лицензию штата <span class="nw">Нью-Джерси</span> (онлайн по всему штату или очно).</p>
 
-        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-inkMuted">
-          <span class="inline-flex items-center px-3 py-1 rounded-full bg-sageSoft text-sage font-medium">
-            Фрагмент 0:07 – 8:25
-          </span>
-          <a href="https://www.youtube.com/watch?v=lbdrqi0ULmU&t=7s" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4 font-medium">
-            Открыть на YouTube (с 0:07) ↗
-          </a>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SLIDE 4: CORE QUOTE
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-12 sm:px-14 sm:py-16 text-center" data-slide="3">
-        <div class="max-w-3xl mx-auto flex flex-col items-center">
-          <svg class="pointer-events-none select-none w-16 h-12 text-sage opacity-40 mb-5" viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 54 C46 46, 74 34, 102 18" />
-            <path d="M46 44 C42 32, 46 22, 54 18 C58 28, 54 38, 46 44 Z" fill="#DCE9E1" fill-opacity="0.6" />
-            <path d="M72 32 C80 36, 88 42, 90 50 C80 48, 74 42, 72 32 Z" fill="#DDEAF2" fill-opacity="0.6" />
-          </svg>
-
-          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-sage mb-5">
-            ГЛАВНЫЙ ПРИНЦИП
-          </p>
-
-          <blockquote class="font-serif italic text-3xl sm:text-4xl lg:text-[44px] font-medium text-ink leading-[1.24] mb-7">
-            «Плохих частей не бывает — есть лишь те, которым слишком долго приходилось защищать нас в одиночку.»
-          </blockquote>
-
-          <div class="w-12 h-[1.5px] bg-sage/40 mb-6"></div>
-
-          <p class="text-sm sm:text-base lg:text-[17px] text-inkMuted leading-relaxed max-w-2xl">
-            В IFS не пытаются «исправить» человека, сломать его защиты или найти виноватых. Когда внутреннее напряжение наконец встречают с уважением и пониманием, ему больше не нужно держать оборону изо всех сил.
-          </p>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SLIDE 5: THREE CORE ELEMENTS
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-9 sm:px-12 sm:py-12" data-slide="4">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          КАК ЭТО УСТРОЕНО
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink leading-tight mb-7">
-          Три опоры внутренней системы
-        </h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <article class="rounded-2xl border border-sageBorder/80 bg-white/90 p-6 flex flex-col gap-3">
-            <div class="w-9 h-9 rounded-full bg-sageSoft flex items-center justify-center">
-              <span class="w-3 h-3 rounded-full bg-sage/70"></span>
-            </div>
-            <h3 class="font-serif text-2xl font-semibold text-ink">
-              Защитные части
-            </h3>
-            <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed">
-              Помогают держаться, контролировать ситуацию, не показывать слабость или дистанцироваться, чтобы не столкнуться со старой болью.
-            </p>
-          </article>
-
-          <article class="rounded-2xl border border-sageBorder/80 bg-white/90 p-6 flex flex-col gap-3">
-            <div class="w-9 h-9 rounded-full bg-[#EEF4F8] flex items-center justify-center">
-              <span class="w-3 h-3 rounded-full bg-sage/55"></span>
-            </div>
-            <h3 class="font-serif text-2xl font-semibold text-ink">
-              Уязвимые части
-            </h3>
-            <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed">
-              Хранят давние переживания, усталость, одиночество или обиды, которым когда-то не хватило тепла и поддержки.
-            </p>
-          </article>
-
-          <article class="rounded-2xl border border-sage/30 bg-sageSoft/70 p-6 flex flex-col gap-3">
-            <div class="w-9 h-9 rounded-full bg-sage/15 flex items-center justify-center">
-              <span class="w-3 h-3 rounded-full bg-sage"></span>
-            </div>
-            <h3 class="font-serif text-2xl font-semibold text-ink">
-              Центр личности (Self)
-            </h3>
-            <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed">
-              Внутренняя устойчивость, ясность и сочувствие. Из этого состояния можно бережно услышать все свои части и вернуть себе опору.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SLIDE 6: VIDEO 2 (PqrkEn-nMn0, 0:17 – 6:20)
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-8 sm:px-12 sm:py-11" data-slide="5">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          ВИДЕО 2 · 6 МИНУТ
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-3">
-          Метафора дирижёра и оркестра
-        </h2>
-        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6 max-w-3xl">
-          Семейный психолог Юлия Варлакова на простом и ясном примере объясняет, как взаимодействуют наши внутренние части и центр личности.
-        </p>
-
-        <div class="video-shell" id="video-shell-5">
-          <div id="video-slot-5" class="w-full h-full"></div>
-          <div id="overlay-5" class="clip-overlay">
-            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-4">Фрагмент завершён</p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <button type="button" onclick="replayVideoSlide(5)" class="px-5 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft text-sm font-medium transition">
-                Посмотреть снова
-              </button>
-              <button type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium transition">
-                Следующий слайд →
-              </button>
-            </div>
-          </div>
-          <div id="fallback-5" class="fallback-overlay">
-            <img class="fallback-thumb" src="https://i.ytimg.com/vi/PqrkEn-nMn0/hqdefault.jpg" alt="Превью видео 2" />
-            <div class="relative z-10 flex flex-col items-center gap-3 max-w-sm">
-              <p class="text-sm sm:text-base text-white font-medium leading-snug">
-                Встроенный плеер ограничен этим окном — видео удобно открыть напрямую на YouTube:
-              </p>
-              <a href="https://www.youtube.com/watch?v=PqrkEn-nMn0&t=17s" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium shadow-md transition">
-                Смотреть фрагмент на YouTube
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-inkMuted">
-          <span class="inline-flex items-center px-3 py-1 rounded-full bg-sageSoft text-sage font-medium">
-            Фрагмент 0:17 – 6:20
-          </span>
-          <a href="https://www.youtube.com/watch?v=PqrkEn-nMn0&t=17s" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4 font-medium">
-            Открыть на YouTube (с 0:17) ↗
-          </a>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SLIDE 7: WHY IFS & EMDR
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-9 sm:px-12 sm:py-12" data-slide="6">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          ПОЧЕМУ ЭТОТ ПОДХОД БЕРЕЖНЕЕ
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink leading-tight mb-7">
-          Без давления и поиска виноватых
-        </h2>
-
-        <div class="space-y-6 max-w-3xl">
-          <div class="pl-5 border-l-2 border-sage/60">
-            <p class="text-base sm:text-[17px] text-ink leading-relaxed">
-              <strong class="font-semibold text-sage">В своём темпе:</strong> терапевт идёт рядом, а не читает лекции и не навязывает готовые решения.
-            </p>
-          </div>
-          <div class="pl-5 border-l-2 border-sage/60">
-            <p class="text-base sm:text-[17px] text-ink leading-relaxed">
-              <strong class="font-semibold text-sage">С уважением к опыту:</strong> подход признаёт силу, выдержку и жизненный путь человека.
-            </p>
-          </div>
-          <div class="pl-5 border-l-2 border-sage/60">
-            <p class="text-base sm:text-[17px] text-ink leading-relaxed">
-              <strong class="font-semibold text-sage">IFS и EMDR (ДПДГ):</strong> многие специалисты сочетают IFS с методом EMDR — структурированной и мягкой техникой переработки застрявшего стресса и травматического опыта.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SLIDE 8: VIDEO 3 (jN_A3nIM66k, 0:02 – 7:45)
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-6 py-8 sm:px-12 sm:py-11" data-slide="7">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          ВИДЕО 3 · 7,5 МИНУТ
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-3">
-          О пути в метод: Ирина Диянкова
-        </h2>
-        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6 max-w-3xl">
-          Выпускница психфака МГУ и лицензированный клинический психолог в США рассказывает о своём опыте эмиграции и о том, почему IFS стал главным методом в её жизни и практике.
-        </p>
-
-        <div class="video-shell" id="video-shell-7">
-          <div id="video-slot-7" class="w-full h-full"></div>
-          <div id="overlay-7" class="clip-overlay">
-            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-4">Фрагмент завершён</p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <button type="button" onclick="replayVideoSlide(7)" class="px-5 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft text-sm font-medium transition">
-                Посмотреть снова
-              </button>
-              <button type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium transition">
-                Следующий слайд →
-              </button>
-            </div>
-          </div>
-          <div id="fallback-7" class="fallback-overlay">
-            <img class="fallback-thumb" src="https://i.ytimg.com/vi/jN_A3nIM66k/hqdefault.jpg" alt="Превью видео 3" />
-            <div class="relative z-10 flex flex-col items-center gap-3 max-w-sm">
-              <p class="text-sm sm:text-base text-white font-medium leading-snug">
-                Встроенный плеер ограничен этим окном — видео удобно открыть напрямую на YouTube:
-              </p>
-              <a href="https://www.youtube.com/watch?v=jN_A3nIM66k&t=2s" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium shadow-md transition">
-                Смотреть фрагмент на YouTube
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-inkMuted">
-          <span class="inline-flex items-center px-3 py-1 rounded-full bg-sageSoft text-sage font-medium">
-            Фрагмент 0:02 – 7:45
-          </span>
-          <a href="https://www.youtube.com/watch?v=jN_A3nIM66k&t=2s" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4 font-medium">
-            Открыть на YouTube (с 0:02) ↗
-          </a>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SLIDE 9 (FINAL): VETTED RUSSIAN-SPEAKING NJ THERAPISTS
-           ========================================================= -->
-      <section class="slide-panel relative z-10 px-5 py-8 sm:px-10 sm:py-10" data-slide="8">
-        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
-          СЛЕДУЮЩИЕ ШАГИ · НЬЮ-ДЖЕРСИ
-        </p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-2.5">
-          Русскоязычные специалисты (IFS и EMDR)
-        </h2>
-        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6">
-          Все перечисленные специалисты говорят по-русски и имеют лицензию штата Нью-Джерси (онлайн по всему штату или очно).
-        </p>
-
-        <!-- FEATURED CARD: Dr. Stella Stempel Vlcek -->
-        <article class="rounded-2xl border-2 border-sage/35 bg-sageSoft/75 p-5 sm:p-6 mb-5 shadow-sm">
-          <div class="mb-2.5 flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage text-white text-xs font-semibold">EMDR (ДПДГ)</span>
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-sageBorder text-sage text-xs font-medium">Элементы IFS · Онлайн</span>
-          </div>
-          <h3 class="font-serif text-2xl sm:text-[26px] font-semibold text-ink leading-snug mb-1.5">
-            Д-р Стелла Штемпель Влчек <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Dr. Stella Stempel Vlcek, LCSW, PhD)</span>
-          </h3>
-          <p class="text-sm text-inkMuted leading-relaxed mb-3.5">
-            PhD, лицензированный психотерапевт (LCSW), приём на русском и английском языках. Основной фокус — структурированный, ориентированный на результат метод EMDR в сочетании с элементами IFS: пошаговая работа с последствиями стресса, тревогой и отношениями с опорой на сильные стороны. Онлайн по всему Нью-Джерси; принимает большинство крупных коммерческих страховок. Предлагает бесплатную 15-минутную консультацию.
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-            <a href="tel:+12015847282" class="inline-flex items-center px-4 py-2 rounded-full bg-sage hover:bg-sageDark text-white font-medium transition">
-              (201) 584-7282
-            </a>
-            <a href="https://care.headway.co/providers/stella-stempel-vlcek" target="_blank" rel="noopener" class="inline-flex items-center px-4 py-2 rounded-full bg-white border border-sageBorder text-ink hover:border-sage font-medium transition">
-              Профиль на Headway ↗
-            </a>
-          </div>
+        <article class="who first">
+          <ul class="tags"><li class="emdr">EMDR (ДПДГ)</li><li>Элементы IFS</li></ul>
+          <h3>Д-р Стелла Штемпель Влчек</h3>
+          <p class="latin">Dr. Stella Stempel Vlcek, LCSW, PhD</p>
+          <p>Лицензированный психотерапевт (LCSW), PhD. Основной фокус — структурированный, ориентированный на результат метод EMDR в сочетании с элементами IFS: пошаговая работа с последствиями стресса, тревогой и отношениями с опорой на сильные стороны.</p>
+          <ul class="facts">
+            <li><b>Языки:</b> русский и английский</li>
+            <li><b>Встречи:</b> онлайн по всему <span class="nw">Нью-Джерси</span></li>
+            <li><b>Страховки:</b> большинство крупных коммерческих</li>
+            <li><b>Консультация:</b> 15 минут, бесплатно</li>
+          </ul>
+          <a class="btn call" href="tel:+12015847282"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone" /></svg>Позвонить</span> <b>(201) 584-7282</b></a>
+          <a class="link" href="https://care.headway.co/providers/stella-stempel-vlcek" target="_blank" rel="noopener">Профиль на Headway</a>
         </article>
 
-        <!-- CARD 2: Alesia Dundiak -->
-        <article class="rounded-2xl border border-sageBorder bg-white p-5 mb-4">
-          <div class="mb-2.5 flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage text-white text-xs font-semibold">EMDR (ДПДГ)</span>
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-sageBorder text-sage text-xs font-medium">IFS · Очно и онлайн</span>
-          </div>
-          <h3 class="font-serif text-2xl font-semibold text-ink leading-snug mb-2">
-            Алеся Дундяк <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Alesia Dundiak, MA, LAC, NCC)</span>
-          </h3>
-          <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed mb-4">
-            Родилась в Латвии, выросла в Украине, жила в Польше и США — на личном опыте понимает эмиграцию и межпоколенческие семейные темы. В работе сочетает IFS (IFS-informed), EMDR (ДПДГ) и бережную работу с чувством стыда. Очно в Скиллмане (район Принстона) и онлайн по всему Нью-Джерси на русском, украинском и английском языках. Предлагает бесплатный 20-минутный звонок-знакомство.
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-            <a href="https://ivycounselinggroup.com/team_member/alesia-dundiak-ma-lac-ncc/" target="_blank" rel="noopener" class="inline-flex items-center px-4 py-2 rounded-full bg-white border border-sageBorder text-ink hover:border-sage font-medium transition">
-              Ivy Counseling Group ↗
-            </a>
-            <a href="tel:+16096888300" class="inline-flex items-center px-4 py-2 rounded-full bg-white border border-sageBorder text-ink hover:border-sage font-medium transition">
-              (609) 688-8300
-            </a>
-          </div>
+        <article class="who">
+          <ul class="tags"><li class="emdr">EMDR (ДПДГ)</li><li>IFS</li></ul>
+          <h3>Алеся Дундяк</h3>
+          <p class="latin">Alesia Dundiak, MA, LAC, NCC</p>
+          <p>Родилась в Латвии, выросла в Украине, жила в Польше и США — на личном опыте понимает эмиграцию и межпоколенческие семейные темы. В работе сочетает IFS <span class="nw">(IFS-informed)</span>, EMDR (ДПДГ) и бережную работу с чувством стыда.</p>
+          <ul class="facts">
+            <li><b>Языки:</b> русский, украинский и английский</li>
+            <li><b>Встречи:</b> онлайн по всему <span class="nw">Нью-Джерси</span> или очно в Скиллмане (район Принстона)</li>
+            <li><b>Звонок-знакомство:</b> 20 минут, бесплатно</li>
+          </ul>
+          <a class="btn plain call" href="tel:+16096888300"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone" /></svg>Позвонить</span> <b>(609) 688-8300</b></a>
+          <a class="link" href="https://ivycounselinggroup.com/team_member/alesia-dundiak-ma-lac-ncc/" target="_blank" rel="noopener">Страница в Ivy Counseling Group</a>
         </article>
 
-        <!-- CARDS 3, 4 -->
-        <div class="space-y-4">
-          <!-- Card 3: Irina Stuchinsky -->
-          <article class="rounded-2xl border border-sageBorder bg-white p-5">
-            <div class="mb-2">
-              <span class="inline-block text-xs font-medium text-sage bg-sageSoft px-3 py-1 rounded-full">
-                IFS 1-й уровень · Принимает страховки
-              </span>
-            </div>
-            <h3 class="font-serif text-2xl font-semibold text-ink leading-snug mb-1.5">
-              Ирина Стучинская <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Irina Stuchinsky, LCSW)</span>
-            </h3>
-            <p class="text-sm text-inkMuted leading-relaxed mb-3.5">
-              13 лет клинического опыта, обучение IFS 1-го уровня (IFS Institute). Сочетает IFS с телесно-ориентированным подходом; работает со взрослыми и людьми старшего возраста на русском, украинском и английском языках. Онлайн по всему Нью-Джерси, возможны консультации по телефону. Принимает Horizon BCBS, Aetna, Cigna.
-            </p>
-            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
-              <a href="https://care.headway.co/providers/irina-stuchinsky" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4">
-                care.headway.co/providers/irina-stuchinsky ↗
-              </a>
-              <span class="text-sageBorder">·</span>
-              <a href="tel:+17323348624" class="text-ink hover:text-sage">
-                (732) 334-8624
-              </a>
-            </div>
-          </article>
+        <article class="who">
+          <ul class="tags"><li>IFS, 1-й уровень</li></ul>
+          <h3>Ирина Стучинская</h3>
+          <p class="latin">Irina Stuchinsky, LCSW</p>
+          <p>13 лет клинического опыта, обучение IFS <span class="nw">1-го</span> уровня (IFS Institute). Сочетает IFS с телесно-ориентированным подходом; работает со взрослыми и людьми старшего возраста.</p>
+          <ul class="facts">
+            <li><b>Языки:</b> русский, украинский и английский</li>
+            <li><b>Встречи:</b> онлайн по всему <span class="nw">Нью-Джерси</span>, возможны консультации по телефону</li>
+            <li><b>Страховки:</b> Horizon BCBS, Aetna, Cigna</li>
+          </ul>
+          <a class="btn plain call" href="tel:+17323348624"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone" /></svg>Позвонить</span> <b>(732) 334-8624</b></a>
+          <a class="link" href="https://care.headway.co/providers/irina-stuchinsky" target="_blank" rel="noopener">Профиль на Headway</a>
+        </article>
 
-          <!-- Card 4: Michael Buchman -->
-          <article class="rounded-2xl border border-sageBorder bg-white p-5">
-            <div class="mb-2">
-              <span class="inline-block text-xs font-medium text-sage bg-sageSoft px-3 py-1 rounded-full">
-                IFS 2-й уровень · Основная специализация
-              </span>
-            </div>
-            <h3 class="font-serif text-2xl font-semibold text-ink leading-snug mb-1.5">
-              Михаил Бухман <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Michael Buchman, LPC)</span>
-            </h3>
-            <p class="text-sm text-inkMuted leading-relaxed mb-3.5">
-              Обучение IFS 2-го уровня (IFS Institute) — этот метод лежит в основе всей его практики. Свободно говорит по-русски. Работает с опытом, когда в детстве не хватало поддержки и внимания, со стыдом и повторяющимися жизненными сценариями. Онлайн по Нью-Джерси (или очно в Клифтоне); бесплатная 15-минутная консультация.
-            </p>
-            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
-              <a href="https://buchmancounseling.com" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4">
-                buchmancounseling.com ↗
-              </a>
-              <span class="text-sageBorder">·</span>
-              <a href="tel:+13475254680" class="text-ink hover:text-sage">
-                (347) 525-4680
-              </a>
-            </div>
-          </article>
-        </div>
+        <article class="who">
+          <ul class="tags"><li>IFS, 2-й уровень</li></ul>
+          <h3>Михаил Бухман</h3>
+          <p class="latin">Michael Buchman, LPC</p>
+          <p>Обучение IFS <span class="nw">2-го</span> уровня (IFS Institute) — этот метод лежит в основе всей его практики. Работает с опытом, когда в детстве не хватало поддержки и внимания, со стыдом и повторяющимися жизненными сценариями.</p>
+          <ul class="facts">
+            <li><b>Языки:</b> свободно говорит <span class="nw">по-русски</span></li>
+            <li><b>Встречи:</b> онлайн по <span class="nw">Нью-Джерси</span> или очно в Клифтоне</li>
+            <li><b>Консультация:</b> 15 минут, бесплатно</li>
+          </ul>
+          <a class="btn plain call" href="tel:+13475254680"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone" /></svg>Позвонить</span> <b>(347) 525-4680</b></a>
+          <a class="link" href="https://buchmancounseling.com" target="_blank" rel="noopener">Сайт Михаила Бухмана</a>
+        </article>
 
-        <!-- Calm Footer Note -->
-        <p class="mt-6 pt-4 border-t border-sageBorder/70 text-xs sm:text-sm text-inkMuted leading-relaxed">
-          Почти все специалисты предлагают короткий бесплатный ознакомительный звонок — на нём можно без обязательств уточнить формат встреч, расписание и работу с вашей страховкой (в том числе Medicare или коммерческие планы).
-        </p>
-      </section>
-
-      <!-- Compact Bottom Navigation Bar inside the Slide Card -->
-      <footer class="relative z-10 border-t border-sageBorder/70 bg-sageSoft/35 px-5 sm:px-10 py-4 flex items-center justify-between gap-3">
-        <button id="bottomPrevBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium transition">
-          <span aria-hidden="true">←</span>
-          <span>Назад</span>
-        </button>
-
-        <div id="slideDots" class="flex items-center gap-1.5" role="tablist" aria-label="Слайды"></div>
-
-        <button id="bottomNextBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-sage hover:bg-sageDark disabled:opacity-35 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition">
-          <span>Далее</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </footer>
-    </div>
+        <p class="note">Почти все специалисты предлагают короткий бесплатный ознакомительный звонок — на нём можно без обязательств уточнить формат встреч, расписание и работу с вашей страховкой (в том числе Medicare или коммерческие планы).</p>
+      </div>
+    </section>
   </main>
 
-  <!-- Official YouTube IFrame Player API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <nav class="steps in" aria-label="Страницы">
+    <button class="btn plain" type="button" data-go="back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#back" /></svg> Назад</button>
+    <button class="btn" type="button" data-go="next" id="nextBtn"><span id="nextText">Далее</span> <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#next" /></svg></button>
+  </nav>
 
   <script>
-    (function () {
-      const slides = Array.from(document.querySelectorAll('.slide-panel'));
-      const totalSlides = slides.length; // 9 slides
-      let currentSlide = 0;
+  (function () {
+    var root = document.documentElement;
+    var pages = [].slice.call(document.querySelectorAll('.page'));
+    var total = pages.length;
+    var now = 0;
+    var lastTap = 0;
+    var bars = document.getElementById('bars');
+    for (var i = 0; i < total; i++) bars.appendChild(document.createElement('li'));
 
-      // YouTube clip configurations keyed by 0-based slide index
-      const videoConfigs = {
-        2: { slotId: 'video-slot-2', iframeId: 'yt-iframe-2', videoId: 'lbdrqi0ULmU', start: 7, end: 505 },
-        5: { slotId: 'video-slot-5', iframeId: 'yt-iframe-5', videoId: 'PqrkEn-nMn0', start: 17, end: 380 },
-        7: { slotId: 'video-slot-7', iframeId: 'yt-iframe-7', videoId: 'jN_A3nIM66k', start: 2, end: 465 }
-      };
+    /* Russian line breaks: a dash stays with the word before it, and one-letter words and "не"
+       stay with the word after them (skipped when lines hold only a few words). */
+    var roomy = document.documentElement.clientWidth / parseFloat(getComputedStyle(document.body).fontSize) > 12.5;
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = walk.nextNode())) {
+      if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+      var t = n.nodeValue.replace(/[ \n]+([—–])/g, '\u00A0$1').replace(/(\d) (?=минут|лет)/g, '$1\u00A0');
+      if (roomy) for (var k = 0; k < 2; k++) t = t.replace(/(^|[\s(«\u00A0])([А-Яа-яЁё]|[Нн][еи])[ \n]+(?=\S)/g, '$1$2\u00A0');
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
 
-      const players = {};
-      const playerReady = {};
-      const iframeMounted = {};
-      let ytApiReady = !!(window.YT && window.YT.Player);
-      let monitorTimer = null;
-
-      // Navigation controls
-      const topPrevBtn = document.getElementById('topPrevBtn');
-      const topNextBtn = document.getElementById('topNextBtn');
-      const bottomPrevBtn = document.getElementById('bottomPrevBtn');
-      const bottomNextBtn = document.getElementById('bottomNextBtn');
-      const startBtn = document.getElementById('startBtn');
-      const topCounter = document.getElementById('topCounter');
-      const topProgressBar = document.getElementById('topProgressBar');
-      const slideDotsContainer = document.getElementById('slideDots');
-      const slideCard = document.getElementById('slideCard');
-
-      // Build clickable dots
-      const dots = [];
-      for (let i = 0; i < totalSlides; i++) {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.setAttribute('aria-label', `Слайд ${i + 1}`);
-        dot.className = 'h-2 rounded-full transition-all duration-300 focus:outline-none';
-        dot.addEventListener('click', () => goToSlide(i));
-        slideDotsContainer.appendChild(dot);
-        dots.push(dot);
+    /* ---------- Pages ---------- */
+    function show(i, how) {
+      i = Math.max(0, Math.min(total - 1, i));
+      var moved = i !== now;
+      if (moved) pauseAll();
+      now = i;
+      pages.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+      root.setAttribute('data-page', i + 1);
+      document.getElementById('count').textContent = (i + 1) + ' из ' + total;
+      [].forEach.call(bars.children, function (b, k) { b.classList.toggle('done', k <= i); });
+      document.getElementById('nextText').textContent = i === total - 1 ? 'В начало' : 'Далее';
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+      if (how === 'push') history.pushState(null, '', '#' + (i + 1));
+      if (moved) {
+        window.scrollTo(0, 0);
+        var h = pages[i].querySelector('h1, h2');
+        if (h) h.focus({ preventScroll: true });
       }
+      var box = pages[i].querySelector('.video');
+      if (box) mount(box);
+    }
+    function fromAddress() { return (parseInt(location.hash.slice(1), 10) || 1) - 1; }
+    function next() { show(now === total - 1 ? 0 : now + 1, 'push'); }
+    function back() { if (now > 0) show(now - 1, 'push'); }
 
-      function buildEmbedUrl(cfg) {
-        let url = `https://www.youtube.com/embed/${cfg.videoId}?start=${cfg.start}&end=${cfg.end}&enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
-        if (
-          window.location.protocol &&
-          window.location.protocol.startsWith('http') &&
-          window.location.origin &&
-          window.location.origin !== 'null'
-        ) {
-          url += `&origin=${encodeURIComponent(window.location.origin)}`;
-        }
-        return url;
-      }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-go]') : null;
+      if (!b) return;
+      /* A double tap should turn one page, not two */
+      if (e.timeStamp - lastTap < 500) return;
+      lastTap = e.timeStamp;
+      if (b.getAttribute('data-go') === 'next') next(); else back();
+    });
+    window.addEventListener('popstate', function () { show(fromAddress()); });
+    window.addEventListener('hashchange', function () { show(fromAddress()); });
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight' && now < total - 1) { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    });
 
-      function showFallbackCard(slideIdx) {
-        stopMonitor();
-        hideClipOverlay(slideIdx);
-        const fb = document.getElementById(`fallback-${slideIdx}`);
-        if (fb) fb.classList.add('visible');
-      }
+    /* ---------- Videos: play only the chosen part ---------- */
+    var api = false, clips = [];
+    window.onYouTubeIframeAPIReady = function () { api = true; clips.forEach(attach); };
 
-      function hideClipOverlay(slideIdx) {
-        const overlay = document.getElementById(`overlay-${slideIdx}`);
-        if (overlay) overlay.classList.remove('visible');
-      }
+    function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
 
-      function showClipOverlay(slideIdx) {
-        const overlay = document.getElementById(`overlay-${slideIdx}`);
-        if (overlay) overlay.classList.add('visible');
-      }
+    function mount(box) {
+      if (box.clip) return;
+      var id = box.getAttribute('data-video'), start = +box.getAttribute('data-start'), end = +box.getAttribute('data-end');
+      var src = 'https://www.youtube.com/embed/' + id + '?start=' + start + '&end=' + end + '&enablejsapi=1&rel=0&playsinline=1&hl=ru';
+      if (/^http/.test(location.protocol)) src += '&origin=' + encodeURIComponent(location.origin);
+      var f = el('iframe');
+      f.title = 'Видео на YouTube';
+      f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      f.src = src;
+      box.appendChild(f);
 
-      function stopMonitor() {
-        if (monitorTimer) {
-          clearInterval(monitorTimer);
-          monitorTimer = null;
-        }
-      }
+      var over = el('div', 'over'), row = el('div', 'row');
+      over.appendChild(el('p', '', 'Фрагмент завершён'));
+      var again = el('button', 'btn plain', 'Посмотреть снова'), on = el('button', 'btn', 'Далее');
+      again.type = on.type = 'button';
+      on.setAttribute('data-go', 'next');
+      row.appendChild(again); row.appendChild(on); over.appendChild(row); box.appendChild(over);
 
-      function startMonitor(slideIdx) {
-        stopMonitor();
-        const cfg = videoConfigs[slideIdx];
-        if (!cfg) return;
-
-        monitorTimer = setInterval(() => {
-          const p = players[slideIdx];
-          if (!p || !playerReady[slideIdx] || typeof p.getCurrentTime !== 'function') return;
-          try {
-            if (p.getPlayerState() === YT.PlayerState.PLAYING) {
-              if (p.getCurrentTime() >= cfg.end) {
-                p.pauseVideo();
-                showClipOverlay(slideIdx);
-                stopMonitor();
-              }
-            }
-          } catch (e) {}
-        }, 400);
-      }
-
-      function attachYTPlayer(slideIdx) {
-        if (!ytApiReady || players[slideIdx]) return;
-        const cfg = videoConfigs[slideIdx];
-        const iframeEl = document.getElementById(cfg.iframeId);
-        if (!iframeEl) return;
-
-        try {
-          players[slideIdx] = new YT.Player(iframeEl, {
-            events: {
-              onReady: function () {
-                playerReady[slideIdx] = true;
-              },
-              onStateChange: function (event) {
-                if (event.data === YT.PlayerState.PLAYING && currentSlide === slideIdx) {
-                  startMonitor(slideIdx);
-                } else if (event.data === YT.PlayerState.ENDED && currentSlide === slideIdx) {
-                  showClipOverlay(slideIdx);
-                }
-              },
-              onError: function () {
-                showFallbackCard(slideIdx);
-              }
-            }
-          });
-        } catch (e) {
-          showFallbackCard(slideIdx);
-        }
-      }
-
-      function ensureVideoIframe(slideIdx) {
-        const cfg = videoConfigs[slideIdx];
-        if (!cfg) return;
-
-        if (!iframeMounted[slideIdx]) {
-          const slot = document.getElementById(cfg.slotId);
-          if (!slot) return;
-
-          const iframe = document.createElement('iframe');
-          iframe.id = cfg.iframeId;
-          iframe.title = 'YouTube video player';
-          iframe.setAttribute('frameborder', '0');
-          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-          iframe.setAttribute('allowfullscreen', '');
-          iframe.src = buildEmbedUrl(cfg);
-
-          slot.innerHTML = '';
-          slot.appendChild(iframe);
-          iframeMounted[slideIdx] = true;
-        }
-
-        if (ytApiReady) {
-          attachYTPlayer(slideIdx);
-        }
-      }
-
-      window.onYouTubeIframeAPIReady = function () {
-        ytApiReady = true;
-        Object.keys(iframeMounted).forEach((key) => {
-          const slideIdx = Number(key);
-          if (iframeMounted[slideIdx] && !players[slideIdx]) {
-            attachYTPlayer(slideIdx);
-          }
-        });
-      };
-
-      function pauseAllVideos() {
-        stopMonitor();
-        Object.keys(players).forEach((key) => {
-          const idx = Number(key);
-          const p = players[idx];
-          if (p && playerReady[idx] && typeof p.pauseVideo === 'function') {
-            try {
-              p.pauseVideo();
-            } catch (e) {}
-          }
-        });
-      }
-
-      window.replayVideoSlide = function (slideIdx) {
-        const cfg = videoConfigs[slideIdx];
-        if (!cfg) return;
-        hideClipOverlay(slideIdx);
-        ensureVideoIframe(slideIdx);
-        if (playerReady[slideIdx] && players[slideIdx]) {
-          try {
-            players[slideIdx].seekTo(cfg.start, true);
-            players[slideIdx].playVideo();
-            startMonitor(slideIdx);
-          } catch (e) {}
-        }
-      };
-
-      function updateUI() {
-        slides.forEach((slide, idx) => {
-          if (idx === currentSlide) {
-            slide.classList.add('active');
-          } else {
-            slide.classList.remove('active');
-          }
-        });
-
-        dots.forEach((dot, idx) => {
-          if (idx === currentSlide) {
-            dot.className = 'h-2 w-6 rounded-full bg-sage transition-all duration-300 focus:outline-none';
-            dot.setAttribute('aria-current', 'step');
-          } else {
-            dot.className = 'h-2 w-2 rounded-full bg-sage/25 hover:bg-sage/50 transition-all duration-300 focus:outline-none';
-            dot.removeAttribute('aria-current');
-          }
-        });
-
-        const isFirst = currentSlide === 0;
-        const isLast = currentSlide === totalSlides - 1;
-        topPrevBtn.disabled = isFirst;
-        bottomPrevBtn.disabled = isFirst;
-        topNextBtn.disabled = isLast;
-        bottomNextBtn.disabled = isLast;
-
-        topCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
-        topProgressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
-      }
-
-      function goToSlide(targetIdx) {
-        if (targetIdx < 0 || targetIdx >= totalSlides || targetIdx === currentSlide) return;
-
-        pauseAllVideos();
-        currentSlide = targetIdx;
-        updateUI();
-
-        // Scroll smoothly back to the top of the page when switching slides
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        if (videoConfigs[currentSlide]) {
-          hideClipOverlay(currentSlide);
-          ensureVideoIframe(currentSlide);
-        }
-      }
-
-      window.nextSlide = function () {
-        goToSlide(currentSlide + 1);
-      };
-
-      function prevSlide() {
-        goToSlide(currentSlide - 1);
-      }
-
-      // Event listeners
-      topPrevBtn.addEventListener('click', prevSlide);
-      bottomPrevBtn.addEventListener('click', prevSlide);
-      topNextBtn.addEventListener('click', window.nextSlide);
-      bottomNextBtn.addEventListener('click', window.nextSlide);
-      startBtn.addEventListener('click', () => goToSlide(1));
-
-      // Keyboard navigation
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-          e.preventDefault();
-          window.nextSlide();
-        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-          e.preventDefault();
-          prevSlide();
-        }
+      var clip = box.clip = { box: box, frame: f, over: over, start: start, end: end, id: id, ready: false, player: null, timer: 0 };
+      again.addEventListener('click', function () {
+        over.classList.remove('on');
+        try { clip.player.seekTo(start, true); clip.player.playVideo(); } catch (e) {}
       });
+      clips.push(clip);
+      if (api) attach(clip);
+    }
 
-      // Touch swipe support
-      let touchStartX = 0;
-      let touchStartY = 0;
+    function attach(c) {
+      if (c.player) return;
+      try {
+        c.player = new YT.Player(c.frame, { events: {
+          onReady: function () { c.ready = true; },
+          onStateChange: function (e) {
+            if (e.data === YT.PlayerState.PLAYING) watch(c);
+            if (e.data === YT.PlayerState.ENDED) finish(c);
+          },
+          onError: function () { fail(c); }
+        } });
+      } catch (e) { fail(c); }
+    }
+    function watch(c) {
+      clearInterval(c.timer);
+      c.timer = setInterval(function () {
+        try { if (c.player.getPlayerState() === YT.PlayerState.PLAYING && c.player.getCurrentTime() >= c.end) { c.player.pauseVideo(); finish(c); } } catch (e) {}
+      }, 400);
+    }
+    function finish(c) { clearInterval(c.timer); c.over.classList.add('on'); }
+    function fail(c) {
+      clearInterval(c.timer);
+      c.over.textContent = '';
+      c.over.appendChild(el('p', '', 'Здесь видео не открывается'));
+      var a = el('a', 'btn', 'Смотреть на YouTube');
+      a.href = 'https://www.youtube.com/watch?v=' + c.id + '&t=' + c.start + 's'; a.target = '_blank'; a.rel = 'noopener';
+      var row = el('div', 'row'); row.appendChild(a); c.over.appendChild(row);
+      c.over.classList.add('on');
+    }
+    function pauseAll() {
+      clips.forEach(function (c) { clearInterval(c.timer); if (c.ready) try { c.player.pauseVideo(); } catch (e) {} });
+    }
 
-      slideCard.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }, { passive: true });
-
-      slideCard.addEventListener('touchend', (e) => {
-        if (e.changedTouches.length !== 1) return;
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) {
-            window.nextSlide();
-          } else {
-            prevSlide();
-          }
-        }
-      }, { passive: true });
-
-      updateUI();
-    })();
+    show(fromAddress());
+  })();
   </script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
 </body>
 </html>
