@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Внутренние семейные системы (IFS)</title>
+
+  <!-- Google Fonts: Cormorant Garamond (serif headings) & Manrope (clean body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#1F2B26',
+            inkMuted: '#4C5C55',
+            sage: '#4B6B5A',
+            sageDark: '#3A5547',
+            sageSoft: '#F2F6F3',
+            sageBorder: '#D5E2DA',
+            backdrop: '#F7F9F7'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Manrope"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Natural vertical scrolling — never lock to 100vh or overflow: hidden */
+    html {
+      min-height: 100%;
+      height: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #F7F9F7;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      min-height: 100%;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #F7F9F7;
+      color: #1F2B26;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Slide visibility and gentle transition */
+    .slide-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .slide-panel.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive 16:9 YouTube wrapper */
+    .video-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #EEF3F0;
+      border: 1px solid #D5E2DA;
+      box-shadow: 0 10px 28px -12px rgba(31, 43, 38, 0.12);
+    }
+    .video-shell iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* End-of-fragment calm overlay */
+    .clip-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 15;
+    }
+    .clip-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Fallback thumbnail card if host sandbox triggers YouTube Error 153 / 150 / 101 */
+    .fallback-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background-color: #1F2B26;
+      z-index: 20;
+    }
+    .fallback-overlay.visible {
+      display: flex;
+    }
+    .fallback-overlay img.fallback-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: blur(1px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slim Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-sageBorder/70">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+      <button id="topPrevBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium transition">
+        <span aria-hidden="true">←</span>
+        <span>Назад</span>
+      </button>
+
+      <div class="flex-1 max-w-xs flex flex-col items-center gap-1.5 px-1">
+        <span id="topCounter" class="text-xs font-semibold text-inkMuted tabular-nums tracking-wide">1 / 9</span>
+        <div class="w-full h-1.5 rounded-full bg-sageSoft overflow-hidden">
+          <div id="topProgressBar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 11.11%;"></div>
+        </div>
+      </div>
+
+      <button id="topNextBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-sage hover:bg-sageDark disabled:opacity-35 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition">
+        <span>Далее</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="deckContainer" class="max-w-4xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7">
+    <!-- Crisp White Minimalist Slide Card -->
+    <div id="slideCard" class="relative bg-white rounded-3xl border border-sageBorder/70 shadow-[0_14px_40px_-18px_rgba(31,43,38,0.08)] overflow-hidden">
+
+      <!-- Sparse Inline SVG Watercolor Corner Washes (leaves >85% crisp white) -->
+      <svg class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="none" viewBox="0 0 1200 800" aria-hidden="true">
+        <defs>
+          <filter id="softBlur" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="38" />
+          </filter>
+          <radialGradient id="sageCorner" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#DCE9E1" stop-opacity="0.58" />
+            <stop offset="65%" stop-color="#DCE9E1" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#DCE9E1" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="blueCorner" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#DDEAF2" stop-opacity="0.52" />
+            <stop offset="65%" stop-color="#DDEAF2" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#DDEAF2" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <!-- Top-right pale sage wash -->
+        <ellipse cx="1150" cy="45" rx="210" ry="135" fill="url(#sageCorner)" filter="url(#softBlur)" />
+        <!-- Bottom-left pale blue wash -->
+        <ellipse cx="45" cy="760" rx="200" ry="130" fill="url(#blueCorner)" filter="url(#softBlur)" />
+      </svg>
+
+      <!-- =========================================================
+           SLIDE 1: TITLE
+           ========================================================= -->
+      <section class="slide-panel active relative z-10 px-6 py-10 sm:px-12 sm:py-14" data-slide="0">
+        <!-- Subtle botanical accent -->
+        <svg class="pointer-events-none select-none hidden sm:block absolute right-8 bottom-8 w-40 h-40 text-sage opacity-[0.16]" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M35 178 C68 140, 112 92, 165 34" />
+          <path d="M80 128 C66 112, 62 96, 72 82 C84 90, 90 108, 80 128 Z" fill="#DCE9E1" fill-opacity="0.5" />
+          <path d="M105 100 C123 96, 139 104, 147 116 C131 122, 115 114, 105 100 Z" fill="#DCE9E1" fill-opacity="0.5" />
+          <path d="M124 78 C112 62, 112 46, 122 36 C134 46, 136 64, 124 78 Z" fill="#DDEAF2" fill-opacity="0.5" />
+        </svg>
+
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-4">
+            СПОКОЙНОЕ ЗНАКОМСТВО С МЕТОДОМ
+          </p>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[56px] font-semibold text-ink leading-[1.1] mb-4">
+            Внутренние семейные системы (IFS)
+          </h1>
+          <p class="font-serif text-2xl sm:text-[26px] text-sage font-medium leading-snug mb-6">
+            Бережный и современный взгляд на внутренний мир человека
+          </p>
+          <p class="text-base sm:text-[17px] text-inkMuted leading-relaxed mb-8">
+            Короткий обзор на русском языке: несколько простых идей, три небольших видеофрагмента и контакты русскоязычных специалистов в Нью-Джерси. Можно смотреть в своём темпе и остановиться в любой момент.
+          </p>
+          <button id="startBtn" type="button" class="inline-flex items-center gap-2 bg-sage hover:bg-sageDark text-white font-medium text-sm sm:text-base px-7 py-3.5 rounded-full shadow-sm transition">
+            <span>Начать просмотр →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: WHAT IS IFS
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-9 sm:px-12 sm:py-12" data-slide="1">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          О МЕТОДЕ
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink leading-tight mb-4">
+          Что такое IFS?
+        </h2>
+        <p class="text-base sm:text-[17px] text-inkMuted leading-relaxed mb-7 max-w-3xl">
+          Терапия внутренних семейных систем (Internal Family Systems) — это современный научно признанный метод психотерапии, разработанный в США доктором Ричардом Шварцем.
+        </p>
+
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-sageBorder/80 bg-white/90 p-5 flex items-start gap-4">
+            <span class="shrink-0 w-8 h-8 rounded-full bg-sageSoft text-sage font-serif text-lg font-semibold flex items-center justify-center">1</span>
+            <p class="text-sm sm:text-base text-ink leading-relaxed">
+              Наша психика не однородна — в ней живут разные внутренние части, у каждой из которых есть своя роль и история.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-sageBorder/80 bg-white/90 p-5 flex items-start gap-4">
+            <span class="shrink-0 w-8 h-8 rounded-full bg-sageSoft text-sage font-serif text-lg font-semibold flex items-center justify-center">2</span>
+            <p class="text-sm sm:text-base text-ink leading-relaxed">
+              Даже самые напряжённые или защитные реакции когда-то появились не случайно: они помогали выживать и справляться с трудностями.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-sageBorder/80 bg-white/90 p-5 flex items-start gap-4">
+            <span class="shrink-0 w-8 h-8 rounded-full bg-sageSoft text-sage font-serif text-lg font-semibold flex items-center justify-center">3</span>
+            <p class="text-sm sm:text-base text-ink leading-relaxed">
+              В центре личности каждого человека есть спокойная, ясная и доброжелательная опора — состояние Self.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: VIDEO 1 (lbdrqi0ULmU, 0:07 – 8:25)
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-8 sm:px-12 sm:py-11" data-slide="2">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          ВИДЕО 1 · 8 МИНУТ
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-3">
+          Знакомство с IFS от русскоязычных специалистов
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6 max-w-3xl">
+          Психологи из США и России спокойно объясняют суть подхода. Видео начнётся с 0:07 и остановится на 8:25 — до технических объявлений канала.
+        </p>
+
+        <div class="video-shell" id="video-shell-2">
+          <div id="video-slot-2" class="w-full h-full"></div>
+          <div id="overlay-2" class="clip-overlay">
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-4">Фрагмент завершён</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onclick="replayVideoSlide(2)" class="px-5 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft text-sm font-medium transition">
+                Посмотреть снова
+              </button>
+              <button type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium transition">
+                Следующий слайд →
+              </button>
+            </div>
+          </div>
+          <div id="fallback-2" class="fallback-overlay">
+            <img class="fallback-thumb" src="https://i.ytimg.com/vi/lbdrqi0ULmU/hqdefault.jpg" alt="Превью видео 1" />
+            <div class="relative z-10 flex flex-col items-center gap-3 max-w-sm">
+              <p class="text-sm sm:text-base text-white font-medium leading-snug">
+                Встроенный плеер ограничен этим окном — видео удобно открыть напрямую на YouTube:
+              </p>
+              <a href="https://www.youtube.com/watch?v=lbdrqi0ULmU&t=7s" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium shadow-md transition">
+                Смотреть фрагмент на YouTube
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-inkMuted">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-sageSoft text-sage font-medium">
+            Фрагмент 0:07 – 8:25
+          </span>
+          <a href="https://www.youtube.com/watch?v=lbdrqi0ULmU&t=7s" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4 font-medium">
+            Открыть на YouTube (с 0:07) ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: CORE QUOTE
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-12 sm:px-14 sm:py-16 text-center" data-slide="3">
+        <div class="max-w-3xl mx-auto flex flex-col items-center">
+          <svg class="pointer-events-none select-none w-16 h-12 text-sage opacity-40 mb-5" viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 54 C46 46, 74 34, 102 18" />
+            <path d="M46 44 C42 32, 46 22, 54 18 C58 28, 54 38, 46 44 Z" fill="#DCE9E1" fill-opacity="0.6" />
+            <path d="M72 32 C80 36, 88 42, 90 50 C80 48, 74 42, 72 32 Z" fill="#DDEAF2" fill-opacity="0.6" />
+          </svg>
+
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-sage mb-5">
+            ГЛАВНЫЙ ПРИНЦИП
+          </p>
+
+          <blockquote class="font-serif italic text-3xl sm:text-4xl lg:text-[44px] font-medium text-ink leading-[1.24] mb-7">
+            «Плохих частей не бывает — есть лишь те, которым слишком долго приходилось защищать нас в одиночку.»
+          </blockquote>
+
+          <div class="w-12 h-[1.5px] bg-sage/40 mb-6"></div>
+
+          <p class="text-sm sm:text-base lg:text-[17px] text-inkMuted leading-relaxed max-w-2xl">
+            В IFS не пытаются «исправить» человека, сломать его защиты или найти виноватых. Когда внутреннее напряжение наконец встречают с уважением и пониманием, ему больше не нужно держать оборону изо всех сил.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: THREE CORE ELEMENTS
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-9 sm:px-12 sm:py-12" data-slide="4">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          КАК ЭТО УСТРОЕНО
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink leading-tight mb-7">
+          Три опоры внутренней системы
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <article class="rounded-2xl border border-sageBorder/80 bg-white/90 p-6 flex flex-col gap-3">
+            <div class="w-9 h-9 rounded-full bg-sageSoft flex items-center justify-center">
+              <span class="w-3 h-3 rounded-full bg-sage/70"></span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink">
+              Защитные части
+            </h3>
+            <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed">
+              Помогают держаться, контролировать ситуацию, не показывать слабость или дистанцироваться, чтобы не столкнуться со старой болью.
+            </p>
+          </article>
+
+          <article class="rounded-2xl border border-sageBorder/80 bg-white/90 p-6 flex flex-col gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#EEF4F8] flex items-center justify-center">
+              <span class="w-3 h-3 rounded-full bg-sage/55"></span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink">
+              Уязвимые части
+            </h3>
+            <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed">
+              Хранят давние переживания, усталость, одиночество или обиды, которым когда-то не хватило тепла и поддержки.
+            </p>
+          </article>
+
+          <article class="rounded-2xl border border-sage/30 bg-sageSoft/70 p-6 flex flex-col gap-3">
+            <div class="w-9 h-9 rounded-full bg-sage/15 flex items-center justify-center">
+              <span class="w-3 h-3 rounded-full bg-sage"></span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink">
+              Центр личности (Self)
+            </h3>
+            <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed">
+              Внутренняя устойчивость, ясность и сочувствие. Из этого состояния можно бережно услышать все свои части и вернуть себе опору.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: VIDEO 2 (PqrkEn-nMn0, 0:17 – 6:20)
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-8 sm:px-12 sm:py-11" data-slide="5">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          ВИДЕО 2 · 6 МИНУТ
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-3">
+          Метафора дирижёра и оркестра
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6 max-w-3xl">
+          Семейный психолог Юлия Варлакова на простом и ясном примере объясняет, как взаимодействуют наши внутренние части и центр личности.
+        </p>
+
+        <div class="video-shell" id="video-shell-5">
+          <div id="video-slot-5" class="w-full h-full"></div>
+          <div id="overlay-5" class="clip-overlay">
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-4">Фрагмент завершён</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onclick="replayVideoSlide(5)" class="px-5 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft text-sm font-medium transition">
+                Посмотреть снова
+              </button>
+              <button type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium transition">
+                Следующий слайд →
+              </button>
+            </div>
+          </div>
+          <div id="fallback-5" class="fallback-overlay">
+            <img class="fallback-thumb" src="https://i.ytimg.com/vi/PqrkEn-nMn0/hqdefault.jpg" alt="Превью видео 2" />
+            <div class="relative z-10 flex flex-col items-center gap-3 max-w-sm">
+              <p class="text-sm sm:text-base text-white font-medium leading-snug">
+                Встроенный плеер ограничен этим окном — видео удобно открыть напрямую на YouTube:
+              </p>
+              <a href="https://www.youtube.com/watch?v=PqrkEn-nMn0&t=17s" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium shadow-md transition">
+                Смотреть фрагмент на YouTube
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-inkMuted">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-sageSoft text-sage font-medium">
+            Фрагмент 0:17 – 6:20
+          </span>
+          <a href="https://www.youtube.com/watch?v=PqrkEn-nMn0&t=17s" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4 font-medium">
+            Открыть на YouTube (с 0:17) ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 7: WHY IFS & EMDR
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-9 sm:px-12 sm:py-12" data-slide="6">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          ПОЧЕМУ ЭТОТ ПОДХОД БЕРЕЖНЕЕ
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink leading-tight mb-7">
+          Без давления и поиска виноватых
+        </h2>
+
+        <div class="space-y-6 max-w-3xl">
+          <div class="pl-5 border-l-2 border-sage/60">
+            <p class="text-base sm:text-[17px] text-ink leading-relaxed">
+              <strong class="font-semibold text-sage">В своём темпе:</strong> терапевт идёт рядом, а не читает лекции и не навязывает готовые решения.
+            </p>
+          </div>
+          <div class="pl-5 border-l-2 border-sage/60">
+            <p class="text-base sm:text-[17px] text-ink leading-relaxed">
+              <strong class="font-semibold text-sage">С уважением к опыту:</strong> подход признаёт силу, выдержку и жизненный путь человека.
+            </p>
+          </div>
+          <div class="pl-5 border-l-2 border-sage/60">
+            <p class="text-base sm:text-[17px] text-ink leading-relaxed">
+              <strong class="font-semibold text-sage">IFS и EMDR (ДПДГ):</strong> многие специалисты сочетают IFS с методом EMDR — структурированной и мягкой техникой переработки застрявшего стресса и травматического опыта.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 8: VIDEO 3 (jN_A3nIM66k, 0:02 – 7:45)
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-6 py-8 sm:px-12 sm:py-11" data-slide="7">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          ВИДЕО 3 · 7,5 МИНУТ
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-3">
+          О пути в метод: Ирина Диянкова
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6 max-w-3xl">
+          Выпускница психфака МГУ и лицензированный клинический психолог в США рассказывает о своём опыте эмиграции и о том, почему IFS стал главным методом в её жизни и практике.
+        </p>
+
+        <div class="video-shell" id="video-shell-7">
+          <div id="video-slot-7" class="w-full h-full"></div>
+          <div id="overlay-7" class="clip-overlay">
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-4">Фрагмент завершён</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onclick="replayVideoSlide(7)" class="px-5 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft text-sm font-medium transition">
+                Посмотреть снова
+              </button>
+              <button type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium transition">
+                Следующий слайд →
+              </button>
+            </div>
+          </div>
+          <div id="fallback-7" class="fallback-overlay">
+            <img class="fallback-thumb" src="https://i.ytimg.com/vi/jN_A3nIM66k/hqdefault.jpg" alt="Превью видео 3" />
+            <div class="relative z-10 flex flex-col items-center gap-3 max-w-sm">
+              <p class="text-sm sm:text-base text-white font-medium leading-snug">
+                Встроенный плеер ограничен этим окном — видео удобно открыть напрямую на YouTube:
+              </p>
+              <a href="https://www.youtube.com/watch?v=jN_A3nIM66k&t=2s" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sage hover:bg-sageDark text-white text-sm font-medium shadow-md transition">
+                Смотреть фрагмент на YouTube
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-inkMuted">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-sageSoft text-sage font-medium">
+            Фрагмент 0:02 – 7:45
+          </span>
+          <a href="https://www.youtube.com/watch?v=jN_A3nIM66k&t=2s" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4 font-medium">
+            Открыть на YouTube (с 0:02) ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 9 (FINAL): VETTED RUSSIAN-SPEAKING NJ THERAPISTS
+           ========================================================= -->
+      <section class="slide-panel relative z-10 px-5 py-8 sm:px-10 sm:py-10" data-slide="8">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-sage mb-2">
+          СЛЕДУЮЩИЕ ШАГИ · НЬЮ-ДЖЕРСИ
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight mb-2.5">
+          Русскоязычные специалисты (IFS и EMDR)
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted leading-relaxed mb-6">
+          Все перечисленные специалисты говорят по-русски и имеют лицензию штата Нью-Джерси (онлайн по всему штату или очно).
+        </p>
+
+        <!-- FEATURED CARD 1: Alesia Dundiak -->
+        <article class="rounded-2xl border-2 border-sage/35 bg-sageSoft/75 p-5 sm:p-6 mb-5 shadow-sm">
+          <div class="mb-2.5">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage text-white text-xs font-medium">
+              Ближе всего к East Windsor · IFS + EMDR
+            </span>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-[26px] font-semibold text-ink leading-snug mb-2">
+            Алеся Дундяк <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Alesia Dundiak, MA, LAC, NCC)</span>
+          </h3>
+          <p class="text-sm sm:text-[15px] text-inkMuted leading-relaxed mb-4">
+            Родилась в Латвии, выросла в Украине, жила в Польше и США — на личном опыте понимает эмиграцию и межпоколенческие семейные темы. В работе сочетает IFS (IFS-informed), EMDR (ДПДГ) и бережную работу с чувством стыда. Очно в Скиллмане (район Принстона) и онлайн по всему Нью-Джерси на русском, украинском и английском языках. Предлагает бесплатный 20-минутный звонок-знакомство.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+            <a href="https://trueandhuman.com" target="_blank" rel="noopener" class="inline-flex items-center px-4 py-2 rounded-full bg-sage hover:bg-sageDark text-white font-medium transition">
+              trueandhuman.com ↗
+            </a>
+            <a href="mailto:alesia@ivycounselinggroup.com" class="inline-flex items-center px-4 py-2 rounded-full bg-white border border-sageBorder text-ink hover:border-sage font-medium transition">
+              alesia@ivycounselinggroup.com
+            </a>
+            <a href="tel:+16096888300" class="inline-flex items-center px-4 py-2 rounded-full bg-white border border-sageBorder text-ink hover:border-sage font-medium transition">
+              (609) 688-8300
+            </a>
+          </div>
+        </article>
+
+        <!-- CARDS 2, 3, 4 -->
+        <div class="space-y-4">
+          <!-- Card 2: Irina Stuchinsky -->
+          <article class="rounded-2xl border border-sageBorder bg-white p-5">
+            <div class="mb-2">
+              <span class="inline-block text-xs font-medium text-sage bg-sageSoft px-3 py-1 rounded-full">
+                IFS 1-й уровень · Принимает страховки
+              </span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink leading-snug mb-1.5">
+              Ирина Стучинская <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Irina Stuchinsky, LCSW)</span>
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed mb-3.5">
+              13 лет клинического опыта, обучение IFS 1-го уровня (IFS Institute). Сочетает IFS с телесно-ориентированным подходом; работает со взрослыми и людьми старшего возраста на русском, украинском и английском языках. Онлайн по всему Нью-Джерси, возможны консультации по телефону. Принимает Horizon BCBS, Aetna, Cigna, UnitedHealthcare.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
+              <a href="https://care.headway.co/providers/irina-stuchinsky" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4">
+                care.headway.co/providers/irina-stuchinsky ↗
+              </a>
+              <span class="text-sageBorder">·</span>
+              <a href="tel:+17323348624" class="text-ink hover:text-sage">
+                (732) 334-8624
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 3: Michael Buchman -->
+          <article class="rounded-2xl border border-sageBorder bg-white p-5">
+            <div class="mb-2">
+              <span class="inline-block text-xs font-medium text-sage bg-sageSoft px-3 py-1 rounded-full">
+                IFS 2-й уровень · Основная специализация
+              </span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink leading-snug mb-1.5">
+              Михаил Бухман <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Michael Buchman, LPC)</span>
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed mb-3.5">
+              Обучение IFS 2-го уровня (IFS Institute) — этот метод лежит в основе всей его практики. Свободно говорит по-русски. Работает с опытом, когда в детстве не хватало поддержки и внимания, со стыдом и повторяющимися жизненными сценариями. Онлайн по Нью-Джерси (или очно в Клифтоне); бесплатная 15-минутная консультация.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
+              <a href="https://buchmancounseling.com" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4">
+                buchmancounseling.com ↗
+              </a>
+              <span class="text-sageBorder">·</span>
+              <a href="tel:+13475254680" class="text-ink hover:text-sage">
+                (347) 525-4680
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 4: Dr. Stella Stempel Vlcek -->
+          <article class="rounded-2xl border border-sageBorder bg-white p-5">
+            <div class="mb-2">
+              <span class="inline-block text-xs font-medium text-sage bg-sageSoft px-3 py-1 rounded-full">
+                EMDR (ДПДГ) + элементы IFS
+              </span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink leading-snug mb-1.5">
+              Д-р Стелла Штемпель Влчек <span class="font-sans text-xs sm:text-sm font-normal text-inkMuted">(Dr. Stella Stempel Vlcek, LCSW, PhD)</span>
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed mb-3.5">
+              PhD, лицензированный психотерапевт (LCSW), приём на русском и английском языках. Основной фокус — структурированный, ориентированный на результат метод EMDR в сочетании с элементами IFS: пошаговая работа с последствиями стресса, тревогой и отношениями с опорой на сильные стороны. Онлайн по всему Нью-Джерси; принимает большинство крупных коммерческих страховок.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
+              <a href="https://care.headway.co/providers/stella-stempel-vlcek" target="_blank" rel="noopener" class="text-sage hover:text-sageDark underline underline-offset-4">
+                care.headway.co/providers/stella-stempel-vlcek ↗
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Calm Footer Note -->
+        <p class="mt-6 pt-4 border-t border-sageBorder/70 text-xs sm:text-sm text-inkMuted leading-relaxed">
+          Почти все специалисты предлагают короткий бесплатный ознакомительный звонок — на нём можно без обязательств уточнить формат встреч, расписание и работу с вашей страховкой (в том числе Medicare или коммерческие планы).
+        </p>
+      </section>
+
+      <!-- Compact Bottom Navigation Bar inside the Slide Card -->
+      <footer class="relative z-10 border-t border-sageBorder/70 bg-sageSoft/35 px-5 sm:px-10 py-4 flex items-center justify-between gap-3">
+        <button id="bottomPrevBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-sageBorder bg-white text-ink hover:bg-sageSoft disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium transition">
+          <span aria-hidden="true">←</span>
+          <span>Назад</span>
+        </button>
+
+        <div id="slideDots" class="flex items-center gap-1.5" role="tablist" aria-label="Слайды"></div>
+
+        <button id="bottomNextBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-sage hover:bg-sageDark disabled:opacity-35 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition">
+          <span>Далее</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Official YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide-panel'));
+      const totalSlides = slides.length; // 9 slides
+      let currentSlide = 0;
+
+      // YouTube clip configurations keyed by 0-based slide index
+      const videoConfigs = {
+        2: { slotId: 'video-slot-2', iframeId: 'yt-iframe-2', videoId: 'lbdrqi0ULmU', start: 7, end: 505 },
+        5: { slotId: 'video-slot-5', iframeId: 'yt-iframe-5', videoId: 'PqrkEn-nMn0', start: 17, end: 380 },
+        7: { slotId: 'video-slot-7', iframeId: 'yt-iframe-7', videoId: 'jN_A3nIM66k', start: 2, end: 465 }
+      };
+
+      const players = {};
+      const playerReady = {};
+      const iframeMounted = {};
+      let ytApiReady = !!(window.YT && window.YT.Player);
+      let monitorTimer = null;
+
+      // Navigation controls
+      const topPrevBtn = document.getElementById('topPrevBtn');
+      const topNextBtn = document.getElementById('topNextBtn');
+      const bottomPrevBtn = document.getElementById('bottomPrevBtn');
+      const bottomNextBtn = document.getElementById('bottomNextBtn');
+      const startBtn = document.getElementById('startBtn');
+      const topCounter = document.getElementById('topCounter');
+      const topProgressBar = document.getElementById('topProgressBar');
+      const slideDotsContainer = document.getElementById('slideDots');
+      const slideCard = document.getElementById('slideCard');
+
+      // Build clickable dots
+      const dots = [];
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Слайд ${i + 1}`);
+        dot.className = 'h-2 rounded-full transition-all duration-300 focus:outline-none';
+        dot.addEventListener('click', () => goToSlide(i));
+        slideDotsContainer.appendChild(dot);
+        dots.push(dot);
+      }
+
+      function buildEmbedUrl(cfg) {
+        let url = `https://www.youtube.com/embed/${cfg.videoId}?start=${cfg.start}&end=${cfg.end}&enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
+        if (
+          window.location.protocol &&
+          window.location.protocol.startsWith('http') &&
+          window.location.origin &&
+          window.location.origin !== 'null'
+        ) {
+          url += `&origin=${encodeURIComponent(window.location.origin)}`;
+        }
+        return url;
+      }
+
+      function showFallbackCard(slideIdx) {
+        stopMonitor();
+        hideClipOverlay(slideIdx);
+        const fb = document.getElementById(`fallback-${slideIdx}`);
+        if (fb) fb.classList.add('visible');
+      }
+
+      function hideClipOverlay(slideIdx) {
+        const overlay = document.getElementById(`overlay-${slideIdx}`);
+        if (overlay) overlay.classList.remove('visible');
+      }
+
+      function showClipOverlay(slideIdx) {
+        const overlay = document.getElementById(`overlay-${slideIdx}`);
+        if (overlay) overlay.classList.add('visible');
+      }
+
+      function stopMonitor() {
+        if (monitorTimer) {
+          clearInterval(monitorTimer);
+          monitorTimer = null;
+        }
+      }
+
+      function startMonitor(slideIdx) {
+        stopMonitor();
+        const cfg = videoConfigs[slideIdx];
+        if (!cfg) return;
+
+        monitorTimer = setInterval(() => {
+          const p = players[slideIdx];
+          if (!p || !playerReady[slideIdx] || typeof p.getCurrentTime !== 'function') return;
+          try {
+            if (p.getPlayerState() === YT.PlayerState.PLAYING) {
+              if (p.getCurrentTime() >= cfg.end) {
+                p.pauseVideo();
+                showClipOverlay(slideIdx);
+                stopMonitor();
+              }
+            }
+          } catch (e) {}
+        }, 400);
+      }
+
+      function attachYTPlayer(slideIdx) {
+        if (!ytApiReady || players[slideIdx]) return;
+        const cfg = videoConfigs[slideIdx];
+        const iframeEl = document.getElementById(cfg.iframeId);
+        if (!iframeEl) return;
+
+        try {
+          players[slideIdx] = new YT.Player(iframeEl, {
+            events: {
+              onReady: function () {
+                playerReady[slideIdx] = true;
+              },
+              onStateChange: function (event) {
+                if (event.data === YT.PlayerState.PLAYING && currentSlide === slideIdx) {
+                  startMonitor(slideIdx);
+                } else if (event.data === YT.PlayerState.ENDED && currentSlide === slideIdx) {
+                  showClipOverlay(slideIdx);
+                }
+              },
+              onError: function () {
+                showFallbackCard(slideIdx);
+              }
+            }
+          });
+        } catch (e) {
+          showFallbackCard(slideIdx);
+        }
+      }
+
+      function ensureVideoIframe(slideIdx) {
+        const cfg = videoConfigs[slideIdx];
+        if (!cfg) return;
+
+        if (!iframeMounted[slideIdx]) {
+          const slot = document.getElementById(cfg.slotId);
+          if (!slot) return;
+
+          const iframe = document.createElement('iframe');
+          iframe.id = cfg.iframeId;
+          iframe.title = 'YouTube video player';
+          iframe.setAttribute('frameborder', '0');
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.src = buildEmbedUrl(cfg);
+
+          slot.innerHTML = '';
+          slot.appendChild(iframe);
+          iframeMounted[slideIdx] = true;
+        }
+
+        if (ytApiReady) {
+          attachYTPlayer(slideIdx);
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        Object.keys(iframeMounted).forEach((key) => {
+          const slideIdx = Number(key);
+          if (iframeMounted[slideIdx] && !players[slideIdx]) {
+            attachYTPlayer(slideIdx);
+          }
+        });
+      };
+
+      function pauseAllVideos() {
+        stopMonitor();
+        Object.keys(players).forEach((key) => {
+          const idx = Number(key);
+          const p = players[idx];
+          if (p && playerReady[idx] && typeof p.pauseVideo === 'function') {
+            try {
+              p.pauseVideo();
+            } catch (e) {}
+          }
+        });
+      }
+
+      window.replayVideoSlide = function (slideIdx) {
+        const cfg = videoConfigs[slideIdx];
+        if (!cfg) return;
+        hideClipOverlay(slideIdx);
+        ensureVideoIframe(slideIdx);
+        if (playerReady[slideIdx] && players[slideIdx]) {
+          try {
+            players[slideIdx].seekTo(cfg.start, true);
+            players[slideIdx].playVideo();
+            startMonitor(slideIdx);
+          } catch (e) {}
+        }
+      };
+
+      function updateUI() {
+        slides.forEach((slide, idx) => {
+          if (idx === currentSlide) {
+            slide.classList.add('active');
+          } else {
+            slide.classList.remove('active');
+          }
+        });
+
+        dots.forEach((dot, idx) => {
+          if (idx === currentSlide) {
+            dot.className = 'h-2 w-6 rounded-full bg-sage transition-all duration-300 focus:outline-none';
+            dot.setAttribute('aria-current', 'step');
+          } else {
+            dot.className = 'h-2 w-2 rounded-full bg-sage/25 hover:bg-sage/50 transition-all duration-300 focus:outline-none';
+            dot.removeAttribute('aria-current');
+          }
+        });
+
+        const isFirst = currentSlide === 0;
+        const isLast = currentSlide === totalSlides - 1;
+        topPrevBtn.disabled = isFirst;
+        bottomPrevBtn.disabled = isFirst;
+        topNextBtn.disabled = isLast;
+        bottomNextBtn.disabled = isLast;
+
+        topCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        topProgressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+      }
+
+      function goToSlide(targetIdx) {
+        if (targetIdx < 0 || targetIdx >= totalSlides || targetIdx === currentSlide) return;
+
+        pauseAllVideos();
+        currentSlide = targetIdx;
+        updateUI();
+
+        // Scroll smoothly back to the top of the page when switching slides
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (videoConfigs[currentSlide]) {
+          hideClipOverlay(currentSlide);
+          ensureVideoIframe(currentSlide);
+        }
+      }
+
+      window.nextSlide = function () {
+        goToSlide(currentSlide + 1);
+      };
+
+      function prevSlide() {
+        goToSlide(currentSlide - 1);
+      }
+
+      // Event listeners
+      topPrevBtn.addEventListener('click', prevSlide);
+      bottomPrevBtn.addEventListener('click', prevSlide);
+      topNextBtn.addEventListener('click', window.nextSlide);
+      bottomNextBtn.addEventListener('click', window.nextSlide);
+      startBtn.addEventListener('click', () => goToSlide(1));
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          window.nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prevSlide();
+        }
+      });
+
+      // Touch swipe support
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      slideCard.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      slideCard.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) {
+            window.nextSlide();
+          } else {
+            prevSlide();
+          }
+        }
+      }, { passive: true });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
